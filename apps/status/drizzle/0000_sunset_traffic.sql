@@ -1,0 +1,12 @@
+CREATE TABLE sunset_traffic (
+  audience TEXT NOT NULL,
+  day TEXT NOT NULL,
+  source TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  browsers INTEGER NOT NULL DEFAULT 0,
+  dmg INTEGER NOT NULL DEFAULT 0,
+  releases INTEGER NOT NULL DEFAULT 0,
+  rss INTEGER NOT NULL DEFAULT 0,
+  calendar INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (audience, day, source)
+);

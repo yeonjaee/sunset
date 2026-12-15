@@ -1,0 +1,104 @@
+name: Refresh Sunset schedules
+
+on:
+  schedule:
+    # UTC 00:17 and 12:17 (09:17 and 21:17 KST) for all repositories.
+    - cron: '17 0,12 * * *'
+    # Only public repositories use the remaining hours.
+    - cron: '17 1-11,13-23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sunset-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.schedule == '17 0,12 * * *' ||
+       github.event.repository.private == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check collectors and feeds
+        run: node --test collectors/*.test.mjs apps/status/*.test.mjs
+      - name: Refresh verified data and reminders
+        id: collect
+        run: |
+          result=0
+          node collectors/collect.mjs 2>"$RUNNER_TEMP/review.log" || result=$?
+          sed 's/^/collector: /;s/::/: :/g' "$RUNNER_TEMP/review.log"
+          if [ "$result" = 2 ]; then
+            # A failed provider keeps its last good snapshot. Publish healthy changes.
+            echo "review=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$result"
+          fi
+      - name: Commit changed schedules only
+        run: |
+          git add -- data/sunset.json
+          if git diff --cached --quiet -- data/sunset.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --only -m 'update: keep Sunset subscribers current with model lifecycle changes' \
+            -m 'Publish verified schedule changes and due reminders from the collection run.' \
+            -m 'Tested: collector and feed tests' -- data/sunset.json
+          git push origin "HEAD:$GITHUB_REF"
+      - name: Sync private Sunset site
+        if: github.event.repository.private && vars.SUNSET_SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SUNSET_SITE_URL }}
+          SITE_ACCESS: ${{ secrets.SUNSET_SITE_ACCESS }}
+          SYNC_KEY: ${{ secrets.SUNSET_SYNC_KEY }}
+          PARTIAL: ${{ steps.collect.outputs.review }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises'
+          const { SITE_URL, SITE_ACCESS, SYNC_KEY, PARTIAL } = process.env
+          if (!/^https:\/\/[a-z0-9.-]+\.chatgpt\.site$/.test(SITE_URL) || !SITE_ACCESS || !SYNC_KEY) {
+            throw new Error('Check the private site URL and Actions secrets')
+          }
+          const body = await readFile('data/sunset.json')
+          for (let attempt = 1; ; attempt++) {
+            const response = await fetch(SITE_URL + '/_sync', {
+              method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(20000), body,
+              headers: {
+                'Content-Type': 'application/json',
+                'OAI-Sites-Authorization': 'Bearer ' + SITE_ACCESS,
+                'X-Sunset-Key': SYNC_KEY, 'X-Sunset-Partial': PARTIAL || 'false'
+              }
+            }).catch(() => null)
+            if (response?.status === 204) break
+            if (attempt === 3 || (response && response.status < 500 && response.status !== 429)) {
+              throw new Error('Private sync failed: ' + (response?.status ?? 'network error'))
+            }
+            await new Promise(resolve => setTimeout(resolve, attempt * 3000))
+          }
+          console.log('Synced private schedule with ' + JSON.parse(body).models.length + ' models.')
+          JS
+      - name: Request review of an incomplete refresh
+        if: always() && steps.collect.outputs.review == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Sunset collector requires review'
+          existing=$(gh issue list --state open --search "\"$title\" in:title" \
+            --json title | jq --arg title "$title" 'any(.[]; .title == $title)')
+          if [ "$existing" = false ]; then
+            run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            gh issue create --title "$title" --body "One or more sources failed validation. Review the [collector log]($run) and check the official sources before updating the retained data. Close this issue after a successful run."
+          fi
+          exit 2

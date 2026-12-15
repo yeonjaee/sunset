@@ -1,0 +1,9 @@
+.DS_Store
+.omx/
+.site-source/
+release/
+apps/status/.openai/
+apps/status/dist/
+*.tgz
+.env
+.env.*

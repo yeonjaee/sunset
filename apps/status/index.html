@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<!--SEO-->
+<link rel="icon" href="/assets/sunset.svg">
+<link rel="stylesheet" href="/style.css">
+<script id="state" type="application/json"><!--STATE--></script>
+<script defer src="/strings.js"></script>
+<script defer src="/picker.js"></script>
+<script defer src="/ui.js"></script>
+<script defer src="/traffic.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap top">
+ <a href="/" class="brand"><img width="33" height="29" alt="" src="/assets/sunset.svg">Sunset</a>
+ <nav><button id="models"></button><button id="changes"></button></nav>
+ <div class="tools">
+   <a id="github" target="_blank" rel="noopener noreferrer" hidden><img src="/assets/mark-github-16.svg" width="18" height="18" alt=""><span>GitHub</span></a>
+   <button id="sponsor"></button>
+   <button id="lang" class="picker"></button>
+   <button id="subscribe" class="primary"></button>
+ </div>
+</div>
+</header>
+<main class="wrap">
+ <section class="hero">
+   <h1><!--HEADLINE--></h1><p id="intro"><!--INTRO--></p>
+   <button id="mac" hidden></button>
+ </section>
+ <section class="toolbar">
+   <div class="providerRow"><div id="providers"></div><button id="moreProviders" aria-haspopup="dialog"></button></div>
+   <div class="searchrow">
+     <label class="search"><span id="glass"></span><input id="search" type="search" autocomplete="off" maxlength="160"></label>
+     <button id="modelType" class="filter picker"></button>
+     <button id="status" class="filter picker"></button>
+     <button id="resetFilters"></button>
+   </div>
+ </section>
+ <section id="results">
+   <div class="tableHeader">
+     <div id="summary">
+       <div id="overview"><strong id="matches" aria-live="polite"></strong><div id="fresh"></div></div>
+       <aside id="dock" hidden>
+         <button id="review" aria-haspopup="dialog"></button>
+         <button id="clear"></button>
+         <button class="primary" id="group"></button>
+       </aside>
+     </div>
+     <div class="grid head"></div>
+   </div>
+   <div id="rows"></div><div id="pages"></div>
+ </section>
+ <footer><div><img src="/assets/sunset.svg" alt="" width="22">Sunset</div><span id="foot"></span>
+   <div class="preferences">
+     <button id="theme" class="picker"></button>
+   </div>
+ </footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="dialogbody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

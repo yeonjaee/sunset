@@ -1,0 +1,28 @@
+name: Correct a model schedule
+description: Report a missing model or a discrepancy with an official notice.
+title: "[Schedule] "
+body:
+  - type: markdown
+    attributes:
+      value: Please omit credentials, account details, and private subscription links.
+  - type: input
+    id: model
+    attributes:
+      label: Model ID, platform, and region
+      placeholder: example-model · Example API · global
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official provider notice or documentation URL
+      placeholder: https://example.org/model-lifecycle
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change?
+      description: Compare the current entry with the source. Explain what each date means and include any time zone the provider specifies.
+    validations:
+      required: true

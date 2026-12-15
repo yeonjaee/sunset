@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>인사이트 · Sunset</title>
+<link rel="icon" href="/assets/sunset.svg">
+<style>
+*{box-sizing:border-box}
+:root{--line:#e4e4e8;--muted:#62636c;--pale:#ffd4ba;--accent:#e65120;--soft:#f6f6f7;--text:#212125}
+@media(prefers-color-scheme:dark){:root{--line:#3c3c42;--muted:#bdbbc2;--pale:#804431;--accent:#ff905e;--soft:#28282b;--text:#f6f5f4}}
+body{font:1rem/1.55 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em;color:var(--text);margin:0;font-variant-numeric:tabular-nums;word-break:keep-all}
+header{border-bottom:1px solid var(--line)}
+main,header div{width:min(94%,960px);margin:auto}
+header div,.row,nav,a,.legend{display:flex;align-items:center;gap:10px}
+header div,.row{justify-content:space-between}
+header div{height:70px}
+a{color:inherit;text-decoration:none;font-weight:650}
+header a{font-size:1.45rem;letter-spacing:-.045em}
+h1{font-size:1.9rem;letter-spacing:-.055em;margin:0}
+h2{font-size:1.1rem;margin:0}
+header span,small,p,.legend,.dates,thead,section{font-size:.9rem;color:var(--muted)}
+main{padding:36px 0}
+nav{padding:4px;border-radius:10px;background:var(--soft);gap:0}
+nav a{padding:5px 15px;font-size:.9rem;border-radius:7px}
+nav a[aria-current=true]{background:Canvas;box-shadow:0 1px 4px #0002}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:26px 0 36px;border:1px solid var(--line);border-radius:14px;padding:22px}
+section div+div{border-left:1px solid var(--line);padding-left:22px}
+strong{display:block;color:var(--text);font-size:1.8rem}
+.legend b{background:var(--pale);width:10px;height:10px;border-radius:3px}
+.legend b+b,.bars span{background:var(--accent)}
+.bars{display:flex;gap:1%;height:160px;margin:15px 0 5px;background:linear-gradient(var(--line) 1px, transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--line)}
+.bars div{flex:1;position:relative}
+.bars i,.bars span{position:absolute;bottom:0;left:10%;width:80%;border-radius:4px 4px 0 0}
+.bars i{background:var(--pale)}
+.dates{margin-bottom:32px}
+table{width:100%;text-align:right;border-collapse:collapse;margin:10px 0 22px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);font-weight:500}
+th:first-child{text-align:left}
+td[colspan]{text-align:center;color:var(--muted);padding:20px}
+aside{padding:16px 18px;background:var(--soft);border-radius:10px;margin-top:12px}
+aside p{margin:6px 0 0}
+@media(max-width:640px){main,header div{width:90%}section{grid-template-columns:repeat(2,1fr);padding:16px;gap:14px}section div:nth-child(3){border:0;padding:0}nav a{padding:4px 9px}th,td{font-size:.875rem;padding:10px 2px}small{font-size:.8rem}.legend{font-size:.8rem;gap:6px}h2{font-size:1rem}}
+</style>
+</head>
+<body>
+<header><div><a href="/"><img alt="" src="/assets/sunset.svg" width="30">Sunset</a><span>{{scope}}</span></div></header>
+<main>
+<div class="row"><div><h1>인사이트</h1><small>{{period}} · KST</small></div><nav aria-label="집계 기간">{{tabs}}</nav></div>
+<section>{{summary}}</section>
+<div class="row"><h2>일별 방문 추이</h2><div class="legend"><b></b>조회<b></b>방문 브라우저</div></div>
+<div class="bars">{{bars}}</div><div class="row dates">{{dates}}</div>
+<h2>유입 경로</h2>
+<table><thead><tr><th>채널</th><th>조회</th><th>DMG 요청</th><th>릴리스 이동</th></tr></thead><tbody>{{table}}</tbody></table>
+{{releaseCounts}}
+<aside>RSS 요청 <b>{{rss}}</b>건 &nbsp; · &nbsp; 캘린더 요청 <b>{{calendar}}</b>건
+<p>리더의 자동 새로고침도 포함하므로 구독자 수와 다릅니다.</p></aside>
+<p>방문 브라우저는 한국 시간 기준 하루 한 번 집계합니다. 브라우저 저장소 설정이나 여러 기기 사용에 따라 실제 인원과 다를 수 있습니다.</p>
+<p>DMG 요청은 사이트에서 설치 파일 전송을 시작한 횟수입니다. GitHub 릴리스 이동은 별도로 집계하며, 설치 완료 여부는 수집하지 않습니다.</p>
+</main></body></html>
