@@ -43,13 +43,22 @@ func testBackgroundUpdates() async {
     defer { defaults.removePersistentDomain(forName: suite) }
     let agent = TestAgent()
     var acknowledges = true
-    func launch(_ build: String?) async -> BackgroundSync {
-        agent.calls = []
-        let sync = BackgroundSync(agent: agent, defaults: defaults, build: build) {
-            agent.calls.append("launch")
-            return acknowledges
+    func agentLaunch(_ build: String) -> Bool {
+        // A separate instance reads the shared preferences like the RunAtLoad process.
+        let process = BackgroundSync(agent: agent, defaults: UserDefaults(suiteName: suite)!, build: build) { _ in
+            preconditionFailure("A background launch must not start another registration")
         }
-        await sync.restore()
+        return process.agentDidLaunch()
+    }
+    func launch(_ build: String?, afterUpdate: Bool = false) async -> BackgroundSync {
+        agent.calls = []
+        let sync = BackgroundSync(agent: agent, defaults: defaults, build: build) { confirmed in
+            agent.calls.append("launch")
+            precondition(!confirmed())
+            if acknowledges, let build { precondition(agentLaunch(build)) }
+            return confirmed()
+        }
+        await sync.restore(afterUpdate: afterUpdate)
         return sync
     }
 
@@ -62,7 +71,7 @@ func testBackgroundUpdates() async {
     precondition(repaired.requested && agent.calls == ["register", "launch"])
     await repaired.setEnabled(false)
     precondition(!repaired.requested && agent.status == .notRegistered)
-    let disabled = await launch("2")
+    let disabled = await launch("2", afterUpdate: true)
     precondition(!disabled.requested && agent.calls.isEmpty)
 
     // Upgrades from versions that only stored the system registration.
@@ -73,13 +82,16 @@ func testBackgroundUpdates() async {
     precondition(migrated.requested && !migrated.failed && agent.calls == refreshed)
     _ = await launch("2")
     precondition(agent.calls.isEmpty)
+    // A handoff must check again even when the cached fingerprint matches.
+    let handoff = await launch("2", afterUpdate: true)
+    precondition(!handoff.failed && agent.calls == refreshed)
     _ = await launch("3")
     precondition(agent.calls == refreshed)
     _ = await launch(nil)
     precondition(agent.calls.isEmpty)
     for status in [SMAppService.Status.requiresApproval, .notFound] {
         agent.status = status
-        let blocked = await launch("4")
+        let blocked = await launch("4", afterUpdate: true)
         precondition(blocked.status == status && agent.calls.isEmpty)
     }
 
@@ -103,16 +115,30 @@ func testBackgroundUpdates() async {
     // The first launch can fail with a stale signature. Do not replace the
     // next registration once its launch has been confirmed.
     var attempts = 0
-    let update = BackgroundSync(agent: agent, defaults: defaults, build: "6") {
+    var previousReply: String?
+    let update = BackgroundSync(agent: agent, defaults: defaults, build: "6") { confirmed in
         attempts += 1
-        return attempts == 2
+        if attempts == 1 {
+            precondition(agentLaunch("5") && !confirmed())
+            // Simulate a valid reply arriving only after the first attempt timed out.
+            precondition(agentLaunch("6") && confirmed())
+            previousReply = defaults.string(forKey: "backgroundSyncLaunchReceipt")
+            return false
+        }
+        precondition(previousReply != nil)
+        defaults.set(previousReply, forKey: "backgroundSyncLaunchReceipt")
+        precondition(!confirmed())
+        precondition(agentLaunch("6"))
+        return confirmed()
     }
-    await update.restore()
+    await update.restore(afterUpdate: true)
     precondition(!update.failed && attempts == 2)
+    precondition(defaults.object(forKey: "backgroundSyncLaunchChallenge") == nil)
+    precondition(defaults.object(forKey: "backgroundSyncLaunchReceipt") == nil)
     _ = await launch("6")
     precondition(agent.calls.isEmpty)
 
-    let revoked = BackgroundSync(agent: agent, defaults: defaults, build: "7") {
+    let revoked = BackgroundSync(agent: agent, defaults: defaults, build: "7") { _ in
         agent.status = .requiresApproval
         return false
     }

@@ -21,8 +21,15 @@ final class AppUpdater: ObservableObject {
 
     func start() {
         // Acknowledge startup before waiting for the old process's sync lock.
-        if let token = ProcessInfo.processInfo.environment["SUNSET_UPDATE_TOKEN"], UUID(uuidString: token) != nil {
+        let token = ProcessInfo.processInfo.environment["SUNSET_UPDATE_TOKEN"]
+        let afterUpdate = token.flatMap(UUID.init(uuidString:)) != nil
+        if afterUpdate, let token {
             UserDefaults.standard.set(token, forKey: Self.receipt)
+        }
+        // The launch agent can acknowledge startup before taking the sync
+        // lock. Do not depend on a window opening or the previous app exiting.
+        if SunsetStore.syncConfigured {
+            Task { await BackgroundSync.shared.restore(afterUpdate: afterUpdate) }
         }
         check()
     }

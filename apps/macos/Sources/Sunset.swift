@@ -21,7 +21,7 @@ private final class NotificationDelegate: NSObject, NSApplicationDelegate, UNUse
 enum SunsetLauncher {
     @MainActor static func main() async {
         if CommandLine.arguments.dropFirst().contains("--background-sync") {
-            guard BackgroundSync.agentDidLaunch() else { return }
+            guard BackgroundSync.shared.agentDidLaunch() else { return }
             await SunsetStore.runBackground()
             return
         }

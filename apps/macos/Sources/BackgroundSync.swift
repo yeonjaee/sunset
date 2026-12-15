@@ -18,6 +18,7 @@ final class BackgroundSync: ObservableObject {
     private static let service = SMAppService.agent(plistName: plist)
     private static let preference = "backgroundSyncRequested"
     private static let verified = "backgroundSyncVerifiedBuild"
+    private static let challenge = "backgroundSyncLaunchChallenge"
     private static let receipt = "backgroundSyncLaunchReceipt"
 
     static let shared = BackgroundSync(agent: service, defaults: .standard, build: installedBuild(),
@@ -26,11 +27,11 @@ final class BackgroundSync: ObservableObject {
     // RunAtLoad should start the agent even when the GUI holds the sync lock.
     // After an ad hoc update macOS can keep the previous signature until a
     // second launch request. Give it that chance before replacing the job.
-    private static func confirmLaunch() async -> Bool {
+    private static func confirmLaunch(_ confirmed: () -> Bool) async -> Bool {
         // launchd normally spaces launches of the same job by at least 10s.
         // Unregistering any earlier can cancel the queued second launch.
         for tick in 0..<60 {
-            if UserDefaults.standard.string(forKey: receipt) != nil { return true }
+            if confirmed() { return true }
             if tick == 8 {
                 guard service.status == .enabled else { return false }
                 let start = Process()
@@ -42,20 +43,20 @@ final class BackgroundSync: ObservableObject {
             do { try await Task.sleep(for: .milliseconds(250)) }
             catch { return false }
         }
-        return UserDefaults.standard.string(forKey: receipt) != nil
+        return confirmed()
     }
 
     private let agent: BackgroundAgent
     private let defaults: UserDefaults
     private let build: String?
-    private let waitForLaunch: () async -> Bool
+    private let waitForLaunch: (() -> Bool) async -> Bool
     @Published private(set) var requested: Bool
     @Published private(set) var status: SMAppService.Status
     @Published private(set) var failed = false
     @Published private(set) var busy = false
 
     init(agent: BackgroundAgent, defaults: UserDefaults, build: String?,
-         waitForLaunch: @escaping () async -> Bool) {
+         waitForLaunch: @escaping (() -> Bool) async -> Bool) {
         self.agent = agent
         self.defaults = defaults
         self.build = build
@@ -83,10 +84,11 @@ final class BackgroundSync: ObservableObject {
         return Data(hash.finalize()).base64EncodedString()
     }
 
-    static func agentDidLaunch() -> Bool {
-        guard UserDefaults.standard.object(forKey: preference) as? Bool != false,
-              service.status == .enabled else { return false }
-        UserDefaults.standard.set(UUID().uuidString, forKey: receipt)
+    func agentDidLaunch() -> Bool {
+        guard requested, agent.status == .enabled else { return false }
+        if let build, let nonce = defaults.string(forKey: Self.challenge) {
+            defaults.set(build + ":" + nonce, forKey: Self.receipt)
+        }
         return true
     }
 
@@ -94,14 +96,14 @@ final class BackgroundSync: ObservableObject {
         status = agent.status
     }
 
-    func restore() async {
+    func restore(afterUpdate: Bool = false) async {
         guard !busy, requested, let build else { return }
         refreshStatus()
         guard status == .enabled || status == .notRegistered else {
             failed = status != .requiresApproval
             return
         }
-        if status == .enabled && defaults.string(forKey: Self.verified) == build { return }
+        if !afterUpdate && status == .enabled && defaults.string(forKey: Self.verified) == build { return }
         await setEnabled(true)
     }
 
@@ -133,10 +135,20 @@ final class BackgroundSync: ObservableObject {
             do {
                 if agent.status == .enabled { try await agent.unregister() }
                 guard agent.status == .notRegistered else { break }
+                // A late reply from a previous registration or build must not
+                // certify the new launchd job. Publish before RunAtLoad fires.
+                let nonce = UUID().uuidString
+                let expected = build + ":" + nonce
+                defaults.set(nonce, forKey: Self.challenge)
                 defaults.removeObject(forKey: Self.receipt)
+                defer {
+                    defaults.removeObject(forKey: Self.challenge)
+                    defaults.removeObject(forKey: Self.receipt)
+                }
                 try agent.register()
                 guard agent.status == .enabled else { break }
-                if await waitForLaunch(), agent.status == .enabled {
+                let launched = await waitForLaunch { self.defaults.string(forKey: Self.receipt) == expected }
+                if launched && agent.status == .enabled {
                     defaults.set(build, forKey: Self.verified)
                     return
                 }

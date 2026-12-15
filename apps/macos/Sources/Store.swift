@@ -48,7 +48,8 @@ final class SunsetStore: ObservableObject {
     }
 
     var privateSync: Bool { PrivateSync.repository != nil }
-    var remoteEnabled: Bool { privateSync || Self.source != nil }
+    static var syncConfigured: Bool { PrivateSync.repository != nil || source != nil }
+    var remoteEnabled: Bool { Self.syncConfigured }
     var locale: Locale { language.locale }
     var colorScheme: ColorScheme? {
         theme == "dark" ? .dark : theme == "light" ? .light : nil
@@ -85,7 +86,6 @@ final class SunsetStore: ObservableObject {
                         syncLock = try SyncLock(directory: Self.cache.deletingLastPathComponent())
                         if syncLock == nil { try await Task.sleep(for: .milliseconds(300)) }
                     }
-                    Task { await BackgroundSync.shared.restore() }
                     // A background check may have just completed as the window opened.
                     readCache()
                 } catch {
