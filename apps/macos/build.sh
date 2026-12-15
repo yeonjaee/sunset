@@ -53,11 +53,15 @@ executable="$(plutil -extract CFBundleExecutable raw Info.plist)"
 [[ "$(plutil -extract StartCalendarInterval.Minute raw -expect integer "$agent")" == 30 ]]
 mkdir -p .build/cache
 src=../../data/sunset.json
-flags=(-swift-version 5 -module-cache-path "$PWD/.build/cache" -sdk "$(xcrun --show-sdk-path)")
+flags=(-swift-version 5 -module-cache-path "$PWD/.build/cache" -sdk "$(xcrun --sdk macosx --show-sdk-path)")
+mcp_sources=(Sources/Catalog.swift Sources/Localization.swift Sources/CatalogCache.swift MCP/*.swift)
 xcrun swiftc "${flags[@]}" Sources/Catalog.swift Sources/Localization.swift Sources/PrivateSync.swift Sources/BackgroundSync.swift \
   Sources/UpdateManifest.swift Sources/AppRelease.swift Sources/UpdateInstaller.swift Tests/UpdateManifestTests.swift Tests/main.swift -o .build/test
 .build/test "$src"
 if [[ "$mode" == test ]]; then
+  xcrun swiftc "${flags[@]}" "${mcp_sources[@]}" -o .build/sunset-mcp
+  cp "$src" .build/sunset.json
+  node --test Tests/mcp.test.mjs
   bash Tests/ReleaseModes.sh
   for zone in Asia/Seoul America/Los_Angeles UTC; do TZ="$zone" .build/test; done
   xcrun swiftc "${flags[@]}" -target "$(uname -m)-apple-macos13" -typecheck Sources/*.swift
@@ -72,7 +76,7 @@ if [[ "$adhoc_release" == 1 ]]; then
   echo "Building without Developer ID or Apple notarization. Signed update metadata is still required."
 fi
 app="$out/Sunset.app"
-mkdir -p "$app"/Contents/{MacOS,Resources,Library/LaunchAgents} .build/Sunset.iconset
+mkdir -p "$app"/Contents/{MacOS,Resources,Helpers,Library/LaunchAgents} .build/Sunset.iconset
 cp "$agent" "$app/Contents/Library/LaunchAgents/$agent"
 cp "$src" "$app/Contents/Resources/sunset.json"
 cp ../../LICENSE "$app/Contents/Resources/LICENSE.txt"
@@ -116,6 +120,7 @@ xcrun swiftc "${flags[@]}" Tools/Icon.swift -o .build/icon
 iconutil -c icns .build/Sunset.iconset -o "$app/Contents/Resources/Sunset.icns"
 
 for arch in arm64 x86_64; do
+  xcrun swiftc "${flags[@]}" -O -whole-module-optimization -target "$arch-apple-macos13" -module-name SunsetMCP "${mcp_sources[@]}" -o ".build/mcp-$arch"
   xcrun swiftc "${flags[@]}" -O -whole-module-optimization -target "$arch-apple-macos13" -module-name SunsetCalendar Sources/*.swift -o ".build/$arch"
 done
 xcrun lipo -create .build/arm64 .build/x86_64 -output "$app/Contents/MacOS/Sunset"
@@ -125,6 +130,10 @@ echo "Architectures: $archs"
 [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || exit 1
 sign=(-s -)
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then sign=(-s "$SIGN_IDENTITY" --timestamp --options runtime); fi
+helper="$app/Contents/Helpers/sunset-mcp"
+xcrun lipo -create .build/mcp-arm64 .build/mcp-x86_64 -output "$helper"
+[[ "$(xcrun lipo -archs "$helper")" == "$archs" ]] || exit 1
+codesign --force "${sign[@]}" -i org.sunset-models.Sunset.mcp "$helper"
 codesign --force "${sign[@]}" "$app"
 codesign --verify --deep --strict --all-architectures "$app"
 echo "$PWD/$app"

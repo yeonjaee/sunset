@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sunset",
+  "version": "0.4.0",
+  "description": "Check AI model retirement dates and plan time to test a replacement on macOS.",
+  "author": { "name": "yeonjaee" },
+  "license": "AGPL-3.0-only",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Sunset",
+        "shortDescription": "Check model shutdown dates on your Mac",
+        "longDescription": "Look up model IDs in a local copy of the Sunset schedule. See confirmed shutdowns, minimum support dates, replacement candidates and source links. Requires macOS 13 or later.",
+        "capabilities": ["Read"],
+        "defaultPrompt": [
+          "Check the model IDs I provide for shutdowns in the next 90 days. Allow 14 days for testing.",
+          "Which of these model dates are confirmed shutdowns and which are minimum support dates?"
+        ]
+      }
+    }
+  }
+}

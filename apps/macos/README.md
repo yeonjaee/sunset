@@ -52,3 +52,7 @@ Public releases check for updates without a GitHub sign-in. Keep Sunset in **App
 Choose **Sunset → About Sunset** for the [AGPL-3.0-only license](../../LICENSE), notices and source link. For a public release, download **Sunset-source.zip** from the matching version’s [release page](https://github.com/yeonjaee/sunset/releases). Sunset comes without warranty.
 
 [How we verify dates](../../docs/maintenance.md) · [Report a correction](../../CONTRIBUTING.md)
+
+## Coding assistants
+
+[Connect Sunset to Codex or Claude Code](MCP/README.md) to check model IDs and estimate when to start testing replacements. The local helper is available from version 0.4.0.
