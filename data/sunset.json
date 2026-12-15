@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T00:30:16.854Z",
+  "updatedAt": "2026-12-15T06:27:22.096Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -3596,10 +3596,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3612,10 +3612,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3660,10 +3660,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.1-terra",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3676,10 +3676,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.1-terra",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3692,10 +3692,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6-luna",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3708,10 +3708,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6-luna",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3724,10 +3724,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -3740,10 +3740,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -4924,10 +4924,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -4940,10 +4940,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -5020,10 +5020,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -5036,10 +5036,10 @@
       "announced": "2026-06-11",
       "replacement": "gpt-6.2-sol",
       "source": "https://developers.openai.com/api/docs/deprecations.md",
-      "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "status": "retired",
+      "revision": 2,
+      "updatedAt": "2026-12-15T06:27:22.096Z",
+      "previousDate": "2026-12-11",
       "modelType": "text"
     },
     {
@@ -9598,6 +9598,150 @@
     }
   ],
   "events": [
+    {
+      "guid": "cdc93119c8fb79370ed09857397244c276f9563338548667f9c408407348fe4a",
+      "key": "openai:gpt-5",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "0d2582053c878c0f2e9aa88a428ab2b9f115fbe96c604f5513ae986934d67fe0",
+      "key": "openai:gpt-5-2025-08-07",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "b60640774a56a31ff6e0e0256057466f0ce6bc3c22bc183e5d724695b7d88be4",
+      "key": "openai:gpt-5-mini",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.1-terra",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "7109fa0126d4555e83fd605e56e8bf9c188c901e774d2a1f7d7b985fa18a4d56",
+      "key": "openai:gpt-5-mini-2025-08-07",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.1-terra",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "014805a1dc7b72b647ab9cb70ef89ab5c0a94d540f7e18dfd450cb0ba3c3eaaa",
+      "key": "openai:gpt-5-nano",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6-luna",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "fb1a012178a2edd070a333bb8b059df91da5d25251ca84edf7580e3ea5096f69",
+      "key": "openai:gpt-5-nano-2025-08-07",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6-luna",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "8c3c315ff7e7e3c1ed86059eb82f5c966e57f1c3e650bf54aeb2155cea34ce74",
+      "key": "openai:gpt-5-pro",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "da08ba73bf6238d309470aee29c67d35c022b45388ec7a9eb36c5ad9ae94eb01",
+      "key": "openai:gpt-5-pro-2025-10-06",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "d33931840f5226357910a29c0d754fff731e83a329d0ee90d6dfbd75e5aa15e3",
+      "key": "openai:o3",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "4d70bd24fcb3bb1a32600ac4f7521347f13a8cb6fcd8ca389136b3c4dbf526d6",
+      "key": "openai:o3-2025-04-16",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "9c717babbb0c24e146d6db6950ad139e934f88ca96fb937a48700292ce8c50f8",
+      "key": "openai:o3-pro",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "1b782b08e21759a208e0b43d7e14a741acda16df862532dcdb168015d9c54dbe",
+      "key": "openai:o3-pro-2025-06-10",
+      "type": "retired",
+      "publishedAt": "2026-12-15T06:27:22.096Z",
+      "status": "retired",
+      "date": "2026-12-11",
+      "dateTime": null,
+      "previousDate": "2026-12-11",
+      "replacement": "gpt-6.2-sol",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
     {
       "guid": "a570752a1531d8a590fc55131766e0eefa71352afa1effc19fdab6254965b4f9",
       "key": "anthropic:claude-opus-4-5",
