@@ -16,4 +16,10 @@ If a notice applies only to a particular platform or region, include that detail
 
 Please leave out private subscription links, personal information, and credentials.
 
+## Contributing code
+
+Submit only changes you have the right to share. Unless agreed otherwise, code you contribute to Sunset is offered under the project's [GNU AGPL v3 only](LICENSE). You keep your copyright. Identify third-party material and preserve its original notices.
+
+If you publish a modified service, make the corresponding source for your version available to its users at no charge. See the [name and logo guide](BRAND.md) for independent projects.
+
 [How we verify dates](docs/maintenance.md) · [Back to Sunset](README.md)

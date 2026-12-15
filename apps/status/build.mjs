@@ -6,9 +6,24 @@ import { resolve } from 'node:path'
 const base = fileURLToPath(new URL('.',import.meta.url))
 const read = name => readFileSync(resolve(base,name),'utf8')
 const assets = {index:{body:read('index.html')},insights:{body:read('insights.html')}}
-const shareImage = existsSync(resolve(base,'sunset-mac.png')) ? 'sunset-mac.png' : '../../docs/sunset-mac.png'
-assets['/assets/sunset-mac.png'] = {base64:readFileSync(resolve(base,shareImage),'base64'),type:'image/png'}
+// Standalone Sites builds stage the repository notices beside the snapshot.
+const standalone = existsSync(resolve(base,'sunset.json'))
+const notices = {
+  LICENSE:['GNU AFFERO GENERAL PUBLIC LICENSE','Version 3, 19 November 2007','END OF TERMS AND CONDITIONS'],
+  NOTICE:['SPDX-License-Identifier: AGPL-3.0-only']
+}
+for (const [name,required] of Object.entries(notices)) {
+  const path = standalone ? name : '../../'+name
+  if (!existsSync(resolve(base,path))) throw new Error('Missing '+name+'. Stage the root LICENSE and NOTICE beside build.mjs for Sites.')
+  const body = read(path)
+  if (!required.every(text => body.includes(text))) throw new Error('Invalid Sunset '+name)
+  assets['/'+name] = {body,type:'text/plain; charset=utf-8'}
+}
 for (const file of ['strings.js','picker.js','ui.js','traffic.js','style.css', ...readdirSync(resolve(base,'assets')).map(name=>'assets/'+name)]) {
+  if (file.endsWith('.jpg')) {
+    assets['/'+file] = {base64:readFileSync(resolve(base,file),'base64'),type:'image/jpeg'}
+    continue
+  }
   const mime = {'js':'text/javascript','css':'text/css','svg':'image/svg+xml'}
   const body = read(file)
   // A cached, older UI script may expect different controls in the new HTML.
@@ -18,10 +33,11 @@ for (const file of ['strings.js','picker.js','ui.js','traffic.js','style.css', .
   }
   assets['/'+file] = {body,type:(mime[file.split('.').pop()] || 'text/plain') + '; charset=utf-8'}
 }
-const snapshot = JSON.parse(read(existsSync(resolve(base,'sunset.json')) ? 'sunset.json' : '../../data/sunset.json'))
+const snapshot = JSON.parse(read(standalone ? 'sunset.json' : '../../data/sunset.json'))
 const options = {
   assets, snapshot,
   repository:process.env.SUNSET_REPOSITORY || '',
+  sourceRevision:process.env.SUNSET_SOURCE_REVISION || '',
   macRelease:process.env.SUNSET_MAC_RELEASE === '1',
   sponsorURL:process.env.SUNSET_SPONSOR_URL ?? 'https://github.com/sponsors/yeonjaee',
   preview:process.env.SUNSET_PUBLIC !== '1'
@@ -54,6 +70,12 @@ if (existsSync(resolve(base,'.openai/hosting.json'))) {
   copyFileSync(resolve(base,'.openai/hosting.json'),out+'/.openai/hosting.json')
 }
 const {default: app} = await import('./dist/server/index.js')
+for (const path of ['/LICENSE','/NOTICE','/assets/Lobe-LICENSE','/assets/Octicons-LICENSE']) {
+  const result = await app.fetch(new Request('http://localhost'+path))
+  if (!result.ok || result.headers.get('content-type') !== 'text/plain; charset=utf-8' || await result.text() !== assets[path].body) {
+    throw new Error('Invalid packaged license or notice '+path)
+  }
+}
 for (const path of ['/','/rss/all.xml','/calendar/all.ics']) {
   const result = await app.fetch(new Request('http://localhost'+path))
   if (!result.ok) throw new Error(path+' failed: '+result.status)

@@ -1,0 +1,22 @@
+Sunset
+Copyright (c) 2026 Sunset contributors
+SPDX-License-Identifier: AGPL-3.0-only
+
+Sunset is free software. You may redistribute it and modify it under
+version 3 of the GNU Affero General Public License. It comes without
+any warranty, including the implied warranties of merchantability or
+fitness for a particular purpose. See LICENSE for the full terms.
+
+Project maintained by yeonjaee
+https://github.com/yeonjaee/sunset
+
+For a Mac release, the corresponding source including the build scripts
+is provided as Sunset-source.zip alongside the installer. For the hosted
+app, use the Source code link on the site to find the deployed version.
+
+This license applies to the Sunset project code in this version. Copies
+previously received under the MIT license retain their original terms.
+The third-party icon notices in apps/status/assets/Lobe-LICENSE and
+apps/status/assets/Octicons-LICENSE remain in effect. Model names,
+provider marks and linked notices belong to their respective owners.
+The project grants no trademark rights to imply official endorsement.

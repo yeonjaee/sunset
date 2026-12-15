@@ -12,3 +12,4 @@
 
 - [ ] I tested the affected behavior and added or updated relevant tests.
 - [ ] I kept credentials, private subscriptions, and build artifacts out of the change.
+- [ ] I have the right to contribute this change under the project license and have identified any third-party notices.

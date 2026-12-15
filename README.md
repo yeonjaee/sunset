@@ -37,8 +37,18 @@ External readers, including Slack RSS, need a public feed. During a private prev
 
 In the [Mac app](apps/macos/README.md), star a model and choose when to get a reminder. Turn on background sync to keep receiving updates after you quit Sunset.
 
+Apple has not notarized the Mac app. Read the [installation guide](apps/macos/README.md#install-sunset) before opening the DMG.
+
 ## Help keep dates accurate
 
 [Report a correction](CONTRIBUTING.md) or [suggest a provider](CONTRIBUTING.md#suggest-a-provider). A link to an official notice is a great place to start.
 
-[♡ Sponsor Sunset](https://github.com/sponsors/yeonjaee) · [How we verify dates](docs/maintenance.md) · [MIT license](LICENSE)
+[♡ Sponsor Sunset](https://github.com/sponsors/yeonjaee) · [How we verify dates](docs/maintenance.md)
+
+## License
+
+Copyright (c) 2026 Sunset contributors. Maintained by [yeonjaee](https://github.com/yeonjaee).
+
+You can use, modify and share Sunset under the [GNU AGPL v3 only](LICENSE), including commercially. If people interact with your modified version over a network, offer them its corresponding source code for free. Sunset comes without warranty.
+
+[Source code](https://github.com/yeonjaee/sunset) · [Notices](NOTICE) · [Name and logo](BRAND.md)

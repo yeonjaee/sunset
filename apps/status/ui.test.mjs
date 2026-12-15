@@ -152,6 +152,22 @@ test('the Mac action is discoverable with a bundled image and hidden if unavaila
   assert.match(element('dialogbody').innerHTML, /not been notarized/)
 })
 
+test('public Mac downloads show the localized warning and installation guide before the release link',()=>{
+  const repository='yeonjaee/sunset'
+  const url='https://github.com/'+repository+'/releases/latest'
+  for(const lang of locales){
+    const {element,t}=page('?lang='+lang,{repository,preview:false,macDownload:{url,preview:false}})
+    element('mac').onclick()
+    const html=element('dialogbody').innerHTML
+    const warning=t('This release has not been notarized by Apple. macOS may block it from opening.')
+    assert.ok(html.replace(/\s/g,'').includes(warning.replace(/\s/g,'')),lang)
+    const guide=html.indexOf('href="https://github.com/'+repository+'/blob/main/apps/macos/README.md">'+t('Installation guide')+'</a>')
+    assert.ok(guide>0 && guide<html.indexOf('class="macActions"'),lang)
+    assert.ok(html.includes('href="'+url+'">'+t('View releases')+'</a>'),lang)
+    assert.doesNotMatch(html,/\/download\/Sunset\.dmg/)
+  }
+})
+
 test('web-only launches omit Mac calls to action and private hints in every language',()=>{
   for(const lang of locales){
     const {element,subscribe,t}=page('?lang='+lang,{preview:false,repository:'test/sunset'})
@@ -331,4 +347,26 @@ test('GitHub opens the Sunset repository without enabling remote data and honors
   assert.ok(header.includes('id="lang"') && header.includes('id="github"'))
   assert.ok(!header.includes('id="theme"'))
   assert.ok(html.split('<footer>')[1].includes('id="theme"'))
+})
+
+test('source and licensing notices stay accessible in every language and follow the deployed revision', () => {
+  const sourceRevision='a'.repeat(40)
+  for(const lang of locales) {
+    const {element,t}=page('?lang='+lang,{repository:'example/sunset',sourceRevision})
+    const link='href="https://github.com/example/sunset/tree/'+sourceRevision+'">'+t('Source code')+'</a>'
+    assert.ok(element('foot').innerHTML.includes(link))
+    assert.ok(element('foot').innerHTML.includes(t('Licenses')))
+    element('licenses').onclick()
+    const dialog=element('dialogbody').innerHTML
+    assert.ok(dialog.includes(link))
+    assert.ok(dialog.includes('Copyright © 2026 Sunset contributors'))
+    assert.ok(dialog.includes(t('You may modify and redistribute Sunset under the AGPL v3.')))
+    assert.ok(dialog.includes(t('This software comes without any warranty.')))
+    assert.match(dialog,/href="\/LICENSE">AGPL-3\.0-only<\/a>/)
+    for(const path of ['/NOTICE','/assets/Lobe-LICENSE','/assets/Octicons-LICENSE']) {
+      assert.ok(dialog.includes('href="'+path+'"'))
+    }
+  }
+  const {element}=page('?sourceRevision=evil',{preview:true})
+  assert.ok(element('foot').innerHTML.includes('href="https://github.com/yeonjaee/sunset">Source code</a>'))
 })

@@ -234,7 +234,19 @@ function tools(){
   github.title=t('GitHub repository')+' · '+destination
   github.setAttribute('aria-label',github.title)
   github.hidden=false
-  $('foot').innerHTML=(data.preview?t('Private preview'):t('Official sources'))+(data.macDownload?`<button id="macFooter">${t('Download for Mac')}</button>`:'')+`<button id="support">${icon('heart')}${t('Support Sunset')}</button><a href="/assets/Lobe-LICENSE">${t('Icon license')}</a>`
+  const sourceURL=github.href+(data.sourceRevision?'/tree/'+data.sourceRevision:'')
+  const sourceLink=`<a target="_blank" rel="noopener noreferrer" href="${esc(sourceURL)}">${t('Source code')}</a>`
+  $('foot').innerHTML=(data.preview?t('Private preview'):t('Official sources'))+(data.macDownload?`<button id="macFooter">${t('Download for Mac')}</button>`:'')+`
+    <button id="support">${icon('heart')}${t('Support Sunset')}</button>
+    ${sourceLink}
+    <button id="licenses" aria-haspopup="dialog">${t('Licenses')}</button>`
+  $('licenses').onclick=()=>modal(t('Licenses'),`
+    <strong>Sunset</strong>
+    <p>Copyright © 2026 Sunset contributors</p>
+    <p>${t('You may modify and redistribute Sunset under the AGPL v3.')}<br>${t('This software comes without any warranty.')}</p>
+    <p><a href="/LICENSE">AGPL-3.0-only</a> · ${sourceLink} · <a href="/NOTICE">${t('Notices')}</a></p>
+    <h3>${t('Icon licenses')}</h3>
+    <p><a href="/assets/Lobe-LICENSE">LobeHub (MIT)</a> · <a href="/assets/Octicons-LICENSE">Octicons (MIT)</a></p>`)
   $('support').onclick=support
   if(data.macDownload)$('macFooter').onclick=macDownload
 }
@@ -343,7 +355,9 @@ function macDownload(){
       <div><strong>macOS 13+ · DMG${size}</strong><small>${t('Apple silicon and Intel')}</small></div>
     </div>
     <p>${t('Open the disk image and drag Sunset to Applications.')}</p>
-    ${image.preview?`<div class="note">${lines(t('This preview has not been notarized by Apple. macOS may block it from opening.'))}</div>`:''}
+    <div class="note">${image.preview?lines(t('This preview has not been notarized by Apple. macOS may block it from opening.')):
+      `${lines(t('This release has not been notarized by Apple. macOS may block it from opening.'))}
+      <a target="_blank" rel="noopener" href="${esc($('github').href)}/blob/main/apps/macos/README.md">${t('Installation guide')}</a>`}</div>
     <div class="macActions">${link}</div>
     ${image.sha256?`<details><summary>SHA-256</summary><code>${esc(image.sha256)}</code></details>`:''}`)
 }

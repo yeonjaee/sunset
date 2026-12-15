@@ -2,21 +2,32 @@
 
 Get a reminder before a model you use retires, even when Sunset is closed.
 
-[Open Sunset Status](https://sunset-models.steve112531.chatgpt.site/)
+[Open Sunset Status](https://sunset-models.steve112531.chatgpt.site/) · [한국어](README.ko.md) · [日本語 · 简体中文 · Français](INSTALL.txt)
 
-## Availability
+## Install Sunset
 
-Sunset supports macOS 13 or later on Apple silicon and Intel. Look for **Download for Mac** on Sunset Status. If it’s missing, you can still follow models on the web.
+macOS 13 or later · Apple silicon and Intel
 
-**Preview users** · Versions 0.2.4 and 0.2.5 require private GitHub access and have not been notarized by Apple. If macOS blocks the preview, use the web version.
+**Apple has not notarized Sunset.** The app uses an ad hoc signature. macOS may block it because Apple cannot verify the developer or check this copy for malicious software. If you’re unsure, use [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) in your browser.
 
-To switch from either preview to the first public release, quit Sunset and replace the app in **Applications** with the public download once. Keep the same macOS user account to retain your followed models and settings.
+1. Find the version you want on [Sunset’s official releases page](https://github.com/yeonjaee/sunset/releases). Download **Sunset.dmg**. If there’s no installer yet, use the web version.
+2. In Terminal, type `shasum -a 256` followed by a space. Drag the downloaded DMG into the window and press Return. Compare all 64 characters with the SHA-256 on that release. Stop if the value is missing or differs. A matching hash alone cannot establish that software is safe.
+3. Open the DMG. Quit any running copy of Sunset, drag **Sunset** into **Applications**, then eject the disk image. Open Sunset from **Applications**.
+
+### If macOS blocks the app
+
+**Unknown developer or Apple can’t check for malicious software** · Dismiss the alert. Only if you trust the source and have verified this copy, open **System Settings → Privacy & Security**. Find the message for **Sunset**, click **Open Anyway**, then confirm **Open**. Authenticate if prompted.
+
+**Damaged app, malware detected or a warning that the app will harm your Mac** · Stop. Do not open it or override the warning. Remove the download and [report the issue](https://github.com/yeonjaee/sunset/issues).
+
+If the button is missing or your organization restricts installations, use the web version. Keep macOS security protections enabled. [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445)
+
+**Switching from 0.2.4 or 0.2.5** · The private previews require GitHub access. Once the public release is available, replace the app manually once using the steps above. Keep the same macOS account and check your followed models, notifications and background sync after opening the new app.
 
 ## Follow your first model
 
-1. Open the disk image and drag **Sunset** to **Applications**.
-2. Launch Sunset and press **⌘F** to find a model by name or API ID.
-3. Click the star next to the model. You’ll find it under **Following**.
+1. Press **⌘F** to find a model by name or API ID.
+2. Click the star next to the model. You’ll find it under **Following**.
 
 Select a row to see the original notice and any suggested replacement. Open **Status ⓘ** for a guide to each label.
 
@@ -35,5 +46,9 @@ If a check fails, you can still browse the last saved schedule.
 A dot next to **Settings** means a new version is available. Compare versions, read the release notes and choose **Update** when you’re ready to restart. Sunset verifies the download and keeps your preferences and followed models.
 
 Public releases check for updates without a GitHub sign-in. Keep Sunset in **Applications**. If background sync needs approval after an update, **Settings** will point you to **Login Items**.
+
+## Source and license
+
+Choose **Sunset → About Sunset** for the [AGPL-3.0-only license](../../LICENSE), notices and source link. For a public release, download **Sunset-source.zip** from the matching version’s [release page](https://github.com/yeonjaee/sunset/releases). Sunset comes without warranty.
 
 [How we verify dates](../../docs/maintenance.md) · [Report a correction](../../CONTRIBUTING.md)

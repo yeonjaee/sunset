@@ -80,10 +80,11 @@ function installerResponse(request, installer) {
 }
 
 // Never take a source repository or remote URL from a request.
-export function createApp({assets, snapshot, repository = '', sponsorURL = '', installer = null, macRelease = false, remote = fetch, preview = true, now = Date.now}) {
+export function createApp({assets, snapshot, repository = '', sourceRevision = '', sponsorURL = '', installer = null, macRelease = false, remote = fetch, preview = true, now = Date.now}) {
   let cache, pending
   const bundledTypes = new Map(snapshot.models.map(model => [model.key, model.modelType]))
   if (repository && !/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid repository')
+  if (sourceRevision && !/^[0-9a-f]{40}$/.test(sourceRevision)) throw new Error('Invalid source revision')
   if (sponsorURL) {
     const url = new URL(sponsorURL)
     if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid sponsor URL')
@@ -185,7 +186,7 @@ export function createApp({assets, snapshot, repository = '', sponsorURL = '', i
       const models = data.models.map(m => typeof m.modelType === 'string' && m.modelType
         ? m : { ...m, modelType: bundledTypes.get(m.key) || 'other' })
       const events = data.events.map(e => 'modelType' in e ? { ...e, modelType: undefined } : e)
-      const state = JSON.stringify({models,events,updatedAt:data.updatedAt,mode,checked,repository,preview,privateSync,sponsorURL,macDownload}).replaceAll('<','\\u003c')
+      const state = JSON.stringify({models,events,updatedAt:data.updatedAt,mode,checked,repository,sourceRevision,preview,privateSync,sponsorURL,macDownload}).replaceAll('<','\\u003c')
       if (refresh) return new Response(state,{headers})
       return new Response(request.method === 'HEAD' ? null : seoHTML(assets.index.body,url,preview).replace('<!--STATE-->', () => state), {
         headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}

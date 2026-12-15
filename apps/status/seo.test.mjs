@@ -28,7 +28,15 @@ test('each canonical landing page is localized before JavaScript and excludes tr
     assert.match(html,/<!--STATE-->/)
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
     assert.equal(schema.url, origin + path)
-    assert.equal(schema.image, origin + '/assets/sunset-mac.png')
+    assert.equal(schema.image, origin + '/assets/share-' + lang + '.jpg')
+    assert.ok(html.includes(`property="og:image" content="${schema.image}"`))
+    assert.ok(html.includes('property="og:image:width" content="1200"'))
+    assert.ok(html.includes('property="og:image:height" content="630"'))
+    assert.ok(html.includes('property="og:image:type" content="image/jpeg"'))
+    const alt = html.match(/property="og:image:alt" content="([^"]+)"/)[1]
+    assert.ok(alt.includes('Sunset') && html.includes(`name="twitter:image:alt" content="${alt}"`))
+    const image = readFileSync(new URL('assets/share-' + lang + '.jpg', import.meta.url))
+    assert.equal(image.readUInt16BE(0), 0xffd8)
     assert.ok(html.includes(`property="og:description" content="${schema.description}"`))
     assert.ok(html.includes(`name="twitter:image" content="${schema.image}"`))
   }

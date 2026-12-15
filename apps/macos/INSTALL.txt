@@ -1,0 +1,67 @@
+Sunset for Mac    •    macOS 13+    •    Apple silicon + Intel
+English  /  한국어  /  日本語  /  简体中文  /  Français
+
+Official downloads and SHA-256
+https://github.com/yeonjaee/sunset/releases
+
+Copyright (c) 2026 Sunset contributors
+You may modify and redistribute Sunset under AGPL-3.0-only.
+Sunset comes without warranty. See LICENSE.txt and NOTICE.txt on this disk.
+For the source, choose Sunset-source.zip on the matching release page.
+
+English
+Apple has not notarized this app. Check the source and compare the SHA-256
+of Sunset.dmg with the value on its release page before opening Sunset.
+Stop if they differ, or if macOS reports damage or detects malware.
+
+1. Quit Sunset. Drag Sunset into Applications, then open it from there.
+2. If macOS cannot verify the developer or check the app for malware,
+   dismiss the alert. Only if you trust this copy, go to System Settings
+   → Privacy & Security → Open Anyway for Sunset. Confirm Open.
+3. If the option is unavailable, use Sunset on the web.
+https://support.apple.com/en-us/102445
+
+한국어
+Apple 공증을 받지 않은 앱입니다. 공식 다운로드 출처와 해당 버전의
+Sunset.dmg SHA-256 값을 확인하세요. 값이 다르거나 손상 또는 악성
+소프트웨어 감지 경고가 뜨면 설치를 중단하세요.
+
+1. 실행 중인 Sunset을 종료하세요. Sunset을 응용 프로그램 폴더로 옮긴 뒤
+   그 폴더에서 실행하세요.
+2. 개발자 또는 악성 소프트웨어 여부를 확인할 수 없다는 경고가 뜨면
+   경고를 닫으세요. 출처와 파일을 신뢰할 때만 시스템 설정 → 개인정보 보호 및
+   보안에서 Sunset의 ‘그래도 열기’를 선택하고 ‘열기’를 누르세요.
+3. 버튼이 없으면 웹에서 Sunset을 이용하세요.
+https://support.apple.com/ko-kr/102445
+
+日本語
+Apple の公証を受けていません。公式配布元と Sunset.dmg の SHA-256 を確認し、
+不一致、破損、マルウェアの検出があればインストールを中止してください。
+Sunset を終了して「アプリケーション」にドラッグし、そこから起動します。
+開発元や安全性を確認できない場合は警告を閉じます。信頼できる場合のみ
+「システム設定」→「プライバシーとセキュリティ」で Sunset の「このまま開く」を
+選びます。表示されない場合はウェブ版をご利用ください。
+https://support.apple.com/ja-jp/102445
+
+简体中文
+此应用未经 Apple 公证。请核对官方下载来源和 Sunset.dmg 的 SHA-256。
+如果校验值不符、应用已损坏或检测到恶意软件，请停止安装。
+退出 Sunset，将它拖到“应用程序”文件夹，再从该文件夹打开。
+如果系统无法验证开发者或检查恶意软件，请先关闭提示。仅在信任该文件时，
+前往“系统设置”→“隐私与安全性”，选择 Sunset 旁的“仍要打开”。
+如果没有此选项，请使用网页版。
+https://support.apple.com/zh-cn/102445
+
+Français
+Apple n’a pas notarié cette app. Vérifiez la source et le SHA-256 de
+Sunset.dmg sur la page de la version. Arrêtez si la somme diffère ou si
+macOS signale une app endommagée ou détecte un logiciel malveillant.
+Quittez Sunset, glissez l’app dans Applications et ouvrez-la depuis ce dossier.
+Si macOS ne peut pas vérifier le développeur ou l’absence de logiciels
+malveillants, fermez l’alerte. Si vous faites confiance à cette copie,
+choisissez Réglages Système → Confidentialité et sécurité → Ouvrir quand
+même pour Sunset. Si ce bouton est absent, utilisez la version web.
+https://support.apple.com/fr-fr/102445
+
+Sunset on the web
+https://sunset-models.steve112531.chatgpt.site/

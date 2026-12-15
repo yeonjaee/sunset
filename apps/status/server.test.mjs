@@ -14,6 +14,16 @@ const installer = {
   bytes:image.length, sha256:createHash('sha256').update(image).digest('hex'), base64:image.toString('base64')
 }
 
+test('the deployed source revision comes only from a full build-time commit ID',async()=>{
+  const sourceRevision='b'.repeat(40)
+  const app=createApp({assets,snapshot:data,sourceRevision})
+  const state=await (await app.fetch(request('/?sourceRevision=main'))).json()
+  assert.equal(state.sourceRevision,sourceRevision)
+  for(const bad of ['main','../other','1234567','g'.repeat(40)]) {
+    assert.throws(()=>createApp({assets,snapshot:data,sourceRevision:bad}),/Invalid source revision/)
+  }
+})
+
 test('local snapshot is private by default and site never contacts a remote host', async()=>{
   const app=createApp({assets,snapshot:data,remote:()=>assert.fail('unexpected remote call')})
   const body=await (await app.fetch(request('/'))).json()

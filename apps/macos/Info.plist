@@ -5,6 +5,7 @@
   <key>CFBundleName</key><string>Sunset</string>
   <key>CFBundleDisplayName</key><string>Sunset</string>
   <key>CFBundleIdentifier</key><string>org.sunset-models.Sunset</string>
+  <key>NSHumanReadableCopyright</key><string>Copyright (c) 2026 Sunset contributors</string>
   <key>SunsetRepository</key><string>yeonjaee/sunset</string>
   <key>SunsetUpdatePublicKey</key><string>YKugI94qZKlv5g+FEd2S3M40clP5RPl1tjddQ9b/zuA=</string>
   <key>SunsetSponsorURL</key><string>https://github.com/sponsors/yeonjaee</string>
