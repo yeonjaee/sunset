@@ -2,7 +2,7 @@
 
 Check which AI models need a migration while planning work in Codex or Claude Code. Sunset runs on demand over stdio on macOS 13 or later, on Apple silicon and Intel. Choose one connection per client.
 
-> Check the models used by this project for confirmed shutdowns in the next 90 days. Allow 14 days to test and deploy changes. Show the file locations, provider notices and any models you couldn't verify.
+> Which models in this project need replacing? Show the affected files and provider notices.
 
 ## Use the standalone ZIP
 
@@ -35,9 +35,23 @@ codex mcp add sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 claude mcp add --transport stdio --scope user sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 ```
 
+## Project commands
+
+After connecting the standalone server, unzip the companion **Sunset-Skill** archive. Copy both folders, `sunset-check` and `sunset-migrate`, to the skills directory for your client. Start a fresh session in your project.
+
+| Client | Skills directory | Find commands |
+| --- | --- | --- |
+| Codex CLI | `~/.agents/skills/` | Type `$sunset` or open `/skills` |
+| Claude Code | `~/.claude/skills/` | Type `/sunset` |
+
+- **sunset-check** traces runtime usage, reports affected files and separates confirmed shutdowns from uncertain dates.
+- **sunset-migrate** checks replacement candidates and outlines edits, tests and rollback. Run it directly or after a check.
+
+Neither command needs arguments or changes files by default. The plugin preview bundles both skills as `sunset:check` and `sunset:migrate`. Choose one installation method to avoid duplicate connections.
+
 ## Verify or disconnect
 
-Start a new session and ask Sunset to check an exact ID such as `claude-opus-4-5` on the Claude API. Look for a `check_models` call, the original notice and any snapshot warning. The standalone tool works without installing a plugin or skill.
+Start a new session in a project that uses AI models and ask the question above. Look for a `check_models` call, the original notice and any snapshot warning. The standalone tool works without installing a plugin or skill.
 
 To disconnect or change the executable, remove the old entry first with `codex mcp remove sunset` or `claude mcp remove --scope user sunset`. This leaves the files on your Mac.
 

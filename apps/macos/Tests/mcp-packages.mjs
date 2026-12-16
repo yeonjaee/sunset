@@ -8,7 +8,7 @@ const out = resolve(process.argv[2])
 const read = path => readFileSync(path, 'utf8')
 const json = path => JSON.parse(read(path))
 const version = json('MCP/plugin/plugin.json').version
-const skill = 'check-model-sunsets/SKILL.md'
+const actions = ['check', 'migrate']
 const snapshot = read('../../data/sunset.json')
 const model = JSON.parse(snapshot).models[0]
 const run = (cmd, args, opts) => execFileSync(cmd, args, { encoding: 'utf8', ...opts })
@@ -40,14 +40,21 @@ function check(command, args) {
 }
 
 check(join(extract('MCP','-macOS'), 'Sunset-MCP/sunset-mcp'), [])
-const skillText = read(join(extract('Skill'), skill))
-assert.equal(skillText, read(join('MCP/skills', skill)))
+const standalone = extract('Skill')
+for (const action of actions) {
+  const file = `sunset-${action}/SKILL.md`
+  assert.equal(read(join(standalone, file)), read(join('MCP/skills', file)))
+}
 for (const name of ['OpenAI', 'Claude']) {
   const folder = extract(name)
   const openai = name === 'OpenAI'
   const manifest = json(join(folder, openai ? 'plugin.json' : '.claude-plugin/plugin.json'))
   assert.equal(manifest.version, version)
-  assert.equal(read(join(folder, 'skills', skill)), skillText)
+  for (const action of actions) {
+    const skill = read(join(folder, 'skills', action, 'SKILL.md'))
+    assert.ok(skill.startsWith(`---\nname: ${action}\n`))
+    assert.equal(skill.replace(/^name: /m, 'name: sunset-'), read(join(standalone, `sunset-${action}/SKILL.md`)))
+  }
   if (openai) assert.equal(manifest.extensions['com.openai'].requires_local_executor, true)
   const server = json(join(folder, openai ? 'mcp.json' : '.mcp.json')).mcpServers.sunset
   assert.equal(server.type, 'stdio')

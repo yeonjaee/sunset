@@ -33,17 +33,23 @@ archive() {
   (cd "$stage" && zip -q -X "$output" "$@")
   unzip -tq "$output"
 }
-skill=check-model-sunsets
-mkdir -p "$stage/bin" "$stage/skills/$skill"
+mkdir "$stage/bin"
 cp "$bin" "$stage/bin/sunset-mcp"
 cp "$schedule" "$stage/bin/sunset.json"
-cp "$here/skills/$skill/SKILL.md" "$stage/skills/$skill/"
+# Plugins already namespace commands. Personal installs need the sunset- prefix.
+skills=()
+for action in check migrate; do
+  mkdir -p "$stage/skills/$action"
+  file="skills/$action/SKILL.md"
+  sed "s/^name: sunset-$action$/name: $action/" "$here/skills/sunset-$action/SKILL.md" > "$stage/$file"
+  skills+=("$file")
+done
 cp "$root/LICENSE" "$stage/LICENSE.txt"
 cp "$root/NOTICE" "$stage/NOTICE.txt"
 cp "$here/plugin/"{plugin,mcp}.json "$stage/"
 mkdir "$stage/assets"
 cp "$here/plugin/icon.png" "$stage/assets/"
-archive "$openai" plugin.json mcp.json assets/icon.png bin/{sunset-mcp,sunset.json} "skills/$skill/SKILL.md" LICENSE.txt NOTICE.txt
+archive "$openai" plugin.json mcp.json assets/icon.png bin/{sunset-mcp,sunset.json} "${skills[@]}" LICENSE.txt NOTICE.txt
 [[ "$1" == --standalone ]] || exit 0
 
 mkdir "$stage/.claude-plugin"
@@ -54,10 +60,12 @@ cp "$here/claude/mcp.json" "$stage/.mcp.json"
 cp "$here/claude/README.md" "$stage/"
 cp "$stage/LICENSE.txt" "$stage/LICENSE"
 archive "$out/Sunset-Claude-$version.zip" .claude-plugin/{plugin.json,icon.png} .mcp.json README.md LICENSE NOTICE.txt \
-  server/{sunset-mcp,sunset.json} "skills/$skill/SKILL.md"
-mv "$stage/skills/$skill" "$stage/$skill"
-cp "$stage/"{LICENSE,NOTICE.txt} "$stage/$skill/"
-archive "$out/Sunset-Skill-$version.zip" "$skill"/{SKILL.md,LICENSE,NOTICE.txt}
+  server/{sunset-mcp,sunset.json} "${skills[@]}"
+for skill in sunset-check sunset-migrate; do
+  mkdir "$stage/$skill"
+  cp "$here/skills/$skill/SKILL.md" "$stage/$skill/"
+done
+archive "$out/Sunset-Skill-$version.zip" sunset-{check,migrate}/SKILL.md LICENSE NOTICE.txt
 
 mv "$stage/server" "$stage/Sunset-MCP"
 cp "$stage/"{LICENSE.txt,NOTICE.txt} "$stage/Sunset-MCP/"

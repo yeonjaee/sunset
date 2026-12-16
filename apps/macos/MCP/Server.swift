@@ -80,6 +80,11 @@ struct MCPServer {
         }
         switch method {
         case "server/discover" where modern:
+            // 0.178.0 rejects DiscoverResult but retries with initialize on MethodNotFound.
+            if let client = meta?["io.modelcontextprotocol/clientInfo"] as? JSONObject,
+               client["name"] as? String == "codex-mcp-client", client["version"] as? String == "0.178.0" {
+                return Self.error(id, -32601, "Method not found")
+            }
             return reply(["supportedVersions": versions, "capabilities": Self.capabilities,
                           "_meta": ["io.modelcontextprotocol/serverInfo": Self.info]])
         case "initialize" where !modern:

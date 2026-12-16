@@ -42,7 +42,16 @@ Apple has not notarized the Mac app. Read the [installation guide](apps/macos/RE
 
 ## Connect Codex and Claude Code
 
-> Which models in this project shut down in the next 90 days? Allow 14 days for testing and link to the provider notices.
+> Which AI models in this project are retiring? Show me where they’re used and how to replace them.
+
+With the [Sunset skills](apps/macos/MCP/README.md#project-commands) installed, type `$sunset` in Codex CLI or `/sunset` in Claude Code and pick a command. Both work without arguments.
+
+| Task | Codex CLI | Claude Code |
+| --- | --- | --- |
+| Find affected models, files and shutdown dates | `$sunset-check` | `/sunset-check` |
+| Plan replacements, tests and rollback | `$sunset-migrate` | `/sunset-migrate` |
+
+Both commands leave your code unchanged by default. Your assistant reads the project and sends only model identifiers and deployment scope to Sunset.
 
 Sunset MCP runs on **macOS 13 or later** on Apple silicon and Intel. The standalone preview works without the Mac app. Verify the ZIP’s SHA-256 before opening it. Apple has not notarized this build.
 

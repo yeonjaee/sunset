@@ -17,11 +17,11 @@
         "developerName": "yeonjaee",
         "category": "Developer Tools",
         "shortDescription": "Check model shutdown dates",
-        "longDescription": "Use the check-model-sunsets skill to check exact model IDs against a local schedule. See confirmed shutdowns, minimum support dates, replacement candidates and provider notices. Runs offline on macOS 13 or later. The Sunset Mac app is optional.",
+        "longDescription": "Find AI models facing shutdown in your project. Check affected files and provider notices, then plan replacements, tests and rollback. The local schedule works offline on macOS 13 or later. The Sunset Mac app is optional.",
         "capabilities": ["Read"],
         "defaultPrompt": [
-          "Check claude-opus-4-5 on the Claude API for shutdowns in the next 90 days. Allow 14 days for testing.",
-          "Is the date for claude-sonnet-4-6 a confirmed shutdown or a minimum support date?"
+          "Check this project for retiring AI models and show the affected files and provider notices.",
+          "Plan model replacements for this project, including compatibility checks, tests and rollback."
         ]
       },
       "review": {
@@ -75,7 +75,7 @@
         }
       },
       "publication": {
-        "release_notes": "First private preview for macOS with a local schedule, the check_models tool and the check-model-sunsets skill."
+        "release_notes": "Private macOS preview with a local schedule and two project commands for checking models and planning migrations."
       }
     }
   }

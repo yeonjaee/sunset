@@ -116,6 +116,7 @@ test('modern discovery and lookup need no initialization handshake',async t=>{
   const rpc = await session(t,[record('one')],true)
   const {result} = await rpc.request('server/discover')
   assert.equal(result.resultType,'complete')
+  assert.equal(result._meta['io.modelcontextprotocol/serverInfo'].name,'sunset')
   assert.ok(result.supportedVersions.includes('2026-07-28'))
   assert.ok(result.capabilities.tools)
   const bad = await rpc.request('tools/list',{_meta:{
@@ -125,6 +126,23 @@ test('modern discovery and lookup need no initialization handshake',async t=>{
   assert.equal(bad.error.code,-32022)
   assert.equal((await rpc.request('tools/list')).result.tools[0].name,'check_models')
   assert.equal((await rpc.lookup(args('one')))[0].assessment,'due')
+})
+
+test('Codex 0.178.0 retries with initialize while other clients keep discovery',async t=>{
+  const rpc = await session(t,[record('one')],true)
+  const client = { name:'codex-mcp-client', version:'0.178.0' }
+  const discover = info => rpc.request('server/discover',{_meta:{
+    'io.modelcontextprotocol/protocolVersion':'2026-07-28',
+    'io.modelcontextprotocol/clientInfo':info,
+    'io.modelcontextprotocol/clientCapabilities':{}
+  }})
+  assert.ok((await discover({...client,version:'0.179.0'})).result)
+  assert.ok((await discover({...client,name:'other'})).result)
+  assert.equal((await discover(client)).error.code,-32601)
+  const init = await rpc.request('initialize',{_meta:{}, protocolVersion:'2025-06-18', clientInfo:client})
+  assert.equal(init.result.protocolVersion,'2025-06-18')
+  const lookup = await rpc.request('tools/call',{_meta:{},...call(args('one'))})
+  assert.equal(lookup.result.structuredContent.results[0].match,'matched')
 })
 
 test('matches exact IDs in input order and separates provider, platform and region',async t=>{
