@@ -11,7 +11,8 @@
 
 <p align="center">
   <a href="https://sunset-models.steve112531.chatgpt.site/">Open Sunset Status</a> &nbsp;·&nbsp;
-  <a href="apps/macos/README.md">Mac guide</a>
+  <a href="apps/macos/README.md">Mac guide</a> &nbsp;·&nbsp;
+  <a href="#connect-codex-and-claude-code">Codex &amp; Claude Code</a>
 </p>
 
 <picture>
@@ -38,6 +39,32 @@ External readers, including Slack RSS, need a public feed. During a private prev
 In the [Mac app](apps/macos/README.md), star a model and choose when to get a reminder. Turn on background sync to keep receiving updates after you quit Sunset.
 
 Apple has not notarized the Mac app. Read the [installation guide](apps/macos/README.md#install-sunset) before opening the DMG.
+
+## Connect Codex and Claude Code
+
+> Which models in this project shut down in the next 90 days? Allow 14 days for testing and link to the provider notices.
+
+Sunset MCP runs on **macOS 13 or later** on Apple silicon and Intel. The standalone preview works without the Mac app. Verify the ZIP’s SHA-256 before opening it. Apple has not notarized this build.
+
+Unzip the preview and move the entire `Sunset-MCP` folder to `~/Applications`. Keep `sunset.json` beside `sunset-mcp`. In Terminal, run the commands for your client.
+
+**[Codex](https://developers.openai.com/codex/mcp/)**
+
+```sh
+codex mcp add sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+codex mcp get sunset
+```
+
+**[Claude Code](https://code.claude.com/docs/en/mcp)** · across your projects
+
+```sh
+claude mcp add --transport stdio --scope user sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+claude mcp get sunset
+```
+
+If Claude Code reports **Not checked**, run `claude` in a project you trust and review the workspace prompt. Start a new session and ask the question above.
+
+Sunset’s `check_models` tool reads an offline snapshot. Replace the folder with a newer preview to refresh it. Already using Sunset for Mac 0.4.0 or later? [Connect its synced helper instead](apps/macos/MCP/README.md#use-the-mac-app).
 
 ## Help keep dates accurate
 

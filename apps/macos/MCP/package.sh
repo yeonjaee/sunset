@@ -1,25 +1,66 @@
 #!/bin/bash
-# Package an existing signed Mac helper without the host app or its credentials.
+# Build private candidates only. Never read signing keys or upload artifacts.
 set -euo pipefail
-app="${1:?Expected Sunset.app}"
-output="${2:?Expected output ZIP path}"
-case "$output" in /*) ;; *) output="$PWD/$output";; esac
-[[ "$output" == *.zip && ! -e "$output" ]] || { echo "Choose a new ZIP path" >&2; exit 2; }
 here="$(cd "$(dirname "$0")" && pwd)"
-bin="$app/Contents/Helpers/sunset-mcp"
-resources="$app/Contents/Resources"
-codesign --verify --deep --strict --all-architectures "$app"
+root="$(cd "$here/../../.." && pwd)"
+version="$(plutil -extract version raw "$here/plugin/plugin.json")"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ "$version" == "$(plutil -extract version raw "$here/claude/plugin.json")" ]]
+if [[ "${1:-}" == --standalone ]]; then
+  out="$(cd "${2:?Expected build folder}" && pwd)"
+  bin="$out/sunset-mcp"
+  schedule="$root/data/sunset.json"
+  openai="$out/Sunset-OpenAI-$version.zip"
+else
+  # Also support the original signed .app to OpenAI ZIP workflow.
+  app="${1:?Expected Sunset.app}"
+  openai="${2:?Expected output ZIP path}"
+  case "$openai" in /*) ;; *) openai="$PWD/$openai";; esac
+  codesign --verify --deep --strict --all-architectures "$app"
+  [[ "$version" == "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" ]]
+  bin="$app/Contents/Helpers/sunset-mcp"
+  schedule="$app/Contents/Resources/sunset.json"
+fi
 codesign --verify --strict --all-architectures "$bin"
 archs="$(xcrun lipo -archs "$bin")"
 [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
-version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-[[ "$version" == "$(plutil -extract version raw "$here/plugin/plugin.json")" ]]
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
-mkdir "$stage/bin"
+archive() {
+  local output="$1"
+  shift
+  [[ "$output" == *.zip && ! -e "$output" ]] || { echo "Choose a new ZIP path" >&2; exit 2; }
+  (cd "$stage" && zip -q -X "$output" "$@")
+  unzip -tq "$output"
+}
+skill=check-model-sunsets
+mkdir -p "$stage/bin" "$stage/skills/$skill"
+cp "$bin" "$stage/bin/sunset-mcp"
+cp "$schedule" "$stage/bin/sunset.json"
+cp "$here/skills/$skill/SKILL.md" "$stage/skills/$skill/"
+cp "$root/LICENSE" "$stage/LICENSE.txt"
+cp "$root/NOTICE" "$stage/NOTICE.txt"
 cp "$here/plugin/"{plugin,mcp}.json "$stage/"
-cp "$bin" "$resources/sunset.json" "$stage/bin/"
-cp "$resources/"{LICENSE,NOTICE}.txt "$stage/"
-cd "$stage"
-zip -q -X "$output" plugin.json mcp.json bin/sunset-mcp bin/sunset.json LICENSE.txt NOTICE.txt
-unzip -tq "$output"
+mkdir "$stage/assets"
+cp "$here/plugin/icon.png" "$stage/assets/"
+archive "$openai" plugin.json mcp.json assets/icon.png bin/{sunset-mcp,sunset.json} "skills/$skill/SKILL.md" LICENSE.txt NOTICE.txt
+[[ "$1" == --standalone ]] || exit 0
+
+mkdir "$stage/.claude-plugin"
+mv "$stage/bin" "$stage/server"
+cp "$stage/assets/icon.png" "$stage/.claude-plugin/"
+cp "$here/claude/plugin.json" "$stage/.claude-plugin/"
+cp "$here/claude/mcp.json" "$stage/.mcp.json"
+cp "$here/claude/README.md" "$stage/"
+cp "$stage/LICENSE.txt" "$stage/LICENSE"
+archive "$out/Sunset-Claude-$version.zip" .claude-plugin/{plugin.json,icon.png} .mcp.json README.md LICENSE NOTICE.txt \
+  server/{sunset-mcp,sunset.json} "skills/$skill/SKILL.md"
+mv "$stage/skills/$skill" "$stage/$skill"
+cp "$stage/"{LICENSE,NOTICE.txt} "$stage/$skill/"
+archive "$out/Sunset-Skill-$version.zip" "$skill"/{SKILL.md,LICENSE,NOTICE.txt}
+
+mv "$stage/server" "$stage/Sunset-MCP"
+cp "$stage/"{LICENSE.txt,NOTICE.txt} "$stage/Sunset-MCP/"
+cp "$here/README.md" "$stage/Sunset-MCP/"
+archive "$out/Sunset-MCP-$version-macOS.zip" Sunset-MCP/{sunset-mcp,sunset.json,README.md,LICENSE.txt,NOTICE.txt}
+(cd "$out" && shasum -a 256 Sunset-*.zip > SHA256SUMS.txt)

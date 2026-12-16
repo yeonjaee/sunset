@@ -1,27 +1,51 @@
-# Sunset for coding assistants
+# Sunset MCP
 
-Connect the Mac helper to a local MCP client to check model IDs while planning a migration. The helper runs on demand. You can quit the Sunset window.
+Check which AI models need a migration while planning work in Codex or Claude Code. Sunset runs on demand over stdio on macOS 13 or later, on Apple silicon and Intel. Choose one connection per client.
 
 > Check the models used by this project for confirmed shutdowns in the next 90 days. Allow 14 days to test and deploy changes. Show the file locations, provider notices and any models you couldn't verify.
 
-## Connect
+## Use the standalone ZIP
 
-Use a Mac build that includes the helper (0.4.0 or later). Read the [Mac installation guide](../README.md) before opening an unnotarized build. If you installed Sunset in Applications, use these settings in your client's local MCP configuration.
+Verify the archive against the SHA-256 from the trusted distributor. The preview is ad hoc signed and Apple has not notarized it. If macOS blocks the executable, stop and verify its origin. Keep system security protections enabled.
 
-| Setting | Value |
-| --- | --- |
-| Name | `sunset` |
-| Transport | `stdio` |
-| Command | `/Applications/Sunset.app/Contents/Helpers/sunset-mcp` |
-| Arguments | None |
+Move the entire extracted `Sunset-MCP` folder to `~/Applications` in your home directory. Keep the executable and `sunset.json` together. To update the offline schedule, replace the folder with a newer verified copy and start a new session.
 
-Adjust the command if you installed Sunset elsewhere. [Codex](https://developers.openai.com/codex/mcp/) and [Claude Code](https://code.claude.com/docs/en/mcp) can launch the helper directly. Connect it only once. Start a new session and check for `check_models`. To disconnect, remove the server in your client.
+**[Codex](https://developers.openai.com/codex/mcp/)**
+
+```sh
+codex mcp add sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+codex mcp get sunset
+```
+
+**[Claude Code](https://code.claude.com/docs/en/mcp)**
+
+```sh
+claude mcp add --transport stdio --scope user sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+claude mcp get sunset
+```
+
+If Claude Code reports **Not checked**, open `claude` in a project you trust and review the workspace prompt. Run `claude mcp get sunset` again to check the connection.
+
+## Use the Mac app
+
+If Sunset 0.4.0 or later is installed in Applications, you can use its verified schedule even when the app window is closed. Choose the command for your client.
+
+```sh
+codex mcp add sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
+claude mcp add --transport stdio --scope user sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
+```
+
+## Verify or disconnect
+
+Start a new session and ask Sunset to check an exact ID such as `claude-opus-4-5` on the Claude API. Look for a `check_models` call, the original notice and any snapshot warning. The standalone tool works without installing a plugin or skill.
+
+To disconnect or change the executable, remove the old entry first with `codex mcp remove sunset` or `claude mcp remove --scope user sunset`. This leaves the files on your Mac.
 
 ## What the tool sees
 
 Your coding assistant identifies model IDs and keeps track of their locations. Give it access only to the files you want it to inspect. Send Sunset only model IDs, optional scope and day counts. The helper has no project scanner, network client, account login or analytics. Your assistant's own permissions and data policies still apply.
 
-The helper reads the bundled schedule and can use a newer local copy from Sunset for Mac. It checks that the cache matches the bytes recorded at a successful sync. A snapshot with unknown sync time or a sync older than 24 hours includes a warning. The Mac app handles sync and reminders independently. The helper never changes subscriptions or code.
+Standalone mode reads only the adjacent schedule by default. The Mac app helper and plugin builds can use a newer local copy from Sunset for Mac. It checks that the cache matches the bytes recorded at a successful sync. A snapshot with unknown sync time or a sync older than 24 hours includes a warning. The Mac app handles sync and reminders independently. The helper never changes subscriptions or code.
 
 ## Try a lookup
 

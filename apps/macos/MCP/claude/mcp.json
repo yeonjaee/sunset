@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sunset": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/server/sunset-mcp",
+      "args": ["--use-app-cache"]
+    }
+  }
+}

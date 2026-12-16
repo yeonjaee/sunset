@@ -6,7 +6,7 @@ struct Snapshot {
     let checkedAt: Date?
 
     // Deliberately ignore the working directory, environment, and tool arguments.
-    // Standalone fixtures use only the snapshot next to the executable.
+    // Standalone installs default to the snapshot next to the executable.
     static func load() throws -> Snapshot {
         guard let executable = Bundle.main.executableURL else { throw CocoaError(.fileReadUnknown) }
         let directory = executable.resolvingSymlinksInPath().deletingLastPathComponent()
