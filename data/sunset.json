@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T06:27:22.096Z",
+  "updatedAt": "2026-12-18T17:43:48.370Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -4575,6 +4575,22 @@
       "status": "unknown",
       "revision": 1,
       "updatedAt": "2026-12-12T16:57:52.092Z",
+      "previousDate": null,
+      "modelType": "audio"
+    },
+    {
+      "key": "openai:gpt-live-1.2",
+      "id": "gpt-live-1.2",
+      "provider": "openai",
+      "platform": "OpenAI API",
+      "region": "global",
+      "date": null,
+      "announced": null,
+      "replacement": null,
+      "source": "https://developers.openai.com/api/docs/models.md",
+      "status": "unknown",
+      "revision": 1,
+      "updatedAt": "2026-12-18T17:43:48.370Z",
       "previousDate": null,
       "modelType": "audio"
     },
