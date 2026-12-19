@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T17:43:48.370Z",
+  "updatedAt": "2026-12-19T17:08:38.652Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -9614,6 +9614,54 @@
     }
   ],
   "events": [
+    {
+      "guid": "199b5ba33b3be6d2e21c7b5a882632f0850bf5af1c8eca8e7a09a309b644aec6",
+      "key": "qwen:qwen3.5-397b-a17b",
+      "type": "d30",
+      "publishedAt": "2026-12-19T17:08:38.652Z",
+      "status": "scheduled",
+      "date": "2027-01-19",
+      "dateTime": "2027-01-19T10:00:00+08:00",
+      "previousDate": null,
+      "replacement": null,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md"
+    },
+    {
+      "guid": "6374d7be1633e4fad1f35b3ba830eae78bdcc2a9c97f30e67a86075e38e9981b",
+      "key": "qwen:qwen3.5-plus",
+      "type": "d30",
+      "publishedAt": "2026-12-19T17:08:38.652Z",
+      "status": "scheduled",
+      "date": "2027-01-19",
+      "dateTime": "2027-01-19T10:00:00+08:00",
+      "previousDate": null,
+      "replacement": null,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md"
+    },
+    {
+      "guid": "e9b1d30040836fbb43a74ac43faa5c15c1e0c4379fc7a5b5d1913ab37d255401",
+      "key": "qwen:qwen3.5-plus-2026-02-15",
+      "type": "d30",
+      "publishedAt": "2026-12-19T17:08:38.652Z",
+      "status": "scheduled",
+      "date": "2027-01-19",
+      "dateTime": "2027-01-19T10:00:00+08:00",
+      "previousDate": null,
+      "replacement": null,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md"
+    },
+    {
+      "guid": "27dd008302eb1539ee8175eb4f9e55d79516dc612c1777206545cfb91a71e369",
+      "key": "qwen:qwen3.5-plus-2026-04-20",
+      "type": "d30",
+      "publishedAt": "2026-12-19T17:08:38.652Z",
+      "status": "scheduled",
+      "date": "2027-01-19",
+      "dateTime": "2027-01-19T10:00:00+08:00",
+      "previousDate": null,
+      "replacement": null,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md"
+    },
     {
       "guid": "cdc93119c8fb79370ed09857397244c276f9563338548667f9c408407348fe4a",
       "key": "openai:gpt-5",
