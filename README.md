@@ -20,8 +20,6 @@ Sunset tracks **OpenAI, Anthropic, Google, DeepSeek, Qwen and Z.ai**. A minimum 
 
 <p align="center">
   <img src="docs/sunset-demo.gif" width="800" alt="A model ID search opens a shutdown notice. The user copies a calendar link, stars the model on Mac and sets reminders for 30, 7 and 1 day before shutdown.">
-  <br>
-  <sub>21-second walkthrough · Dates shown are examples.</sub>
 </p>
 
 Want the full schedule? [Subscribe to all dates](https://sunset-models.steve112531.chatgpt.site/calendar/all.ics) · [Follow all changes via RSS](https://sunset-models.steve112531.chatgpt.site/rss/all.xml)
