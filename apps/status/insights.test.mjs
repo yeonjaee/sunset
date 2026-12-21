@@ -124,10 +124,37 @@ test('public dashboard fetches only GitHub asset totals after authorization and 
   assert.equal(requests,0)
   const page=await (await app.fetch(request('/insights',owner),env)).text()
   assert.match(page,/DMG 23건 · 업데이트 ZIP 12건/)
+  assert.doesNotMatch(page,/release-counts.js/)
   assert.doesNotMatch(page,/9999/)
   assert.equal(requests,1)
   const webOnly=createApp({assets,snapshot,repository:'test/sunset',preview:false,remote:async()=>{requests++;return Response.error()}})
   const beforeRelease=await (await webOnly.fetch(request('/insights',owner),env)).text()
   assert.doesNotMatch(beforeRelease,/GitHub 최신 릴리스|GitHub 다운로드 수/)
   assert.equal(requests,1)
+})
+
+test('only the owner can get a credential-free browser retry when GitHub is unavailable to the server',async()=>{
+  const app=createApp({assets,snapshot,repository:'test/sunset',preview:false,macRelease:true,
+    remote:async()=>new Response(null,{status:403})})
+  const env={SUNSET_INSIGHTS_OWNER:owner['oai-authenticated-user-email'],DB:{
+    prepare:()=>({bind:()=>({all:()=>({results:[]})})})
+  }}
+  const anonymous=await app.fetch(request('/insights'),env)
+  assert.doesNotMatch(await anonymous.text(),/release-counts|api.github.com/)
+  const page=await app.fetch(request('/insights',owner),env)
+  const url='https://api.github.com/repos/test/sunset/releases/latest'
+  assert.ok(page.headers.get('content-security-policy').includes('connect-src '+url))
+  const html=await page.text()
+  assert.match(html,/src="\/release-counts.js"/)
+  assert.ok(html.includes('data-url="'+url+'"'))
+  const target={dataset:{url}}
+  const fetch=async(input,options)=>{
+    assert.equal(input,url)
+    assert.equal(options.credentials,'omit')
+    assert.equal(options.referrerPolicy,'no-referrer')
+    assert.equal(options.redirect,'error')
+    return Response.json({assets:[{name:'Sunset.dmg',download_count:21},{name:'Sunset.zip',download_count:'<img>'}]})
+  }
+  await runInNewContext(read('release-counts.js'),{fetch,document:{getElementById:()=>target},AbortSignal})
+  assert.equal(target.textContent,'DMG 21건 · 업데이트 ZIP —건')
 })

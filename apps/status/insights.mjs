@@ -39,10 +39,11 @@ export async function recordView(request, env, preview, time) {
 }
 
 // The public download button leads to Releases. Keep asset totals separate from referral clicks.
-async function releaseCounts(repository,remote) {
+async function releaseCounts(repository,remote,headers) {
   if (!repository) return ''
+  const url = 'https://api.github.com/repos/'+repository+'/releases/latest'
   try {
-    const response = await remote('https://api.github.com/repos/'+repository+'/releases/latest',{
+    const response = await remote(url,{
       headers:{'user-agent':'Sunset-Insights'},signal:AbortSignal.timeout(3500),redirect:'error'
     })
     if (!response.ok) throw new Error()
@@ -53,7 +54,10 @@ async function releaseCounts(repository,remote) {
     }
     return '<aside>GitHub 최신 릴리스 누적 다운로드<p>DMG '+count('Sunset.dmg')+'건 · 업데이트 ZIP '+count('Sunset.zip')+'건</p></aside>'
   } catch {
-    return '<p>GitHub 다운로드 수를 확인할 수 없습니다.</p>'
+    // The hosting service shares GitHub's anonymous request quota.
+    headers['Content-Security-Policy'] += "; script-src 'self'; connect-src "+url
+    return `<aside>GitHub 최신 릴리스 누적 다운로드<p id="downloads" data-url="${url}" aria-live="polite">GitHub 다운로드 수를 확인할 수 없습니다.</p></aside>
+      <script src="/release-counts.js" defer></script>`
   }
 }
 
@@ -99,7 +103,7 @@ export async function insights(request, env, preview, time, template, repository
     dates:[0,Math.floor(span/2),span-1].map(i=>`<span>${days[i].slice(5).replace('-','/')}</span>`).join(''),
     table:sources.map(r=>`<tr><th scope="row">${r.name}</th><td>${fmt(r.views)}</td><td>${fmt(r.dmg)}</td><td>${fmt(r.releases)}</td></tr>`).join('') ||
       '<tr><td colspan="4">아직 집계된 방문이 없습니다.</td></tr>',
-    releaseCounts:preview ? '' : await releaseCounts(repository,remote),
+    releaseCounts:preview ? '' : await releaseCounts(repository,remote,headers),
     rss:fmt(sum.rss), calendar:fmt(sum.calendar)
   }
   return new Response(template.replace(/{{(\w+)}}/g,(_,name)=>values[name]),{headers})

@@ -19,7 +19,7 @@ for (const [name,required] of Object.entries(notices)) {
   if (!required.every(text => body.includes(text))) throw new Error('Invalid Sunset '+name)
   assets['/'+name] = {body,type:'text/plain; charset=utf-8'}
 }
-for (const file of ['strings.js','picker.js','ui.js','traffic.js','style.css', ...readdirSync(resolve(base,'assets')).map(name=>'assets/'+name)]) {
+for (const file of ['strings.js','picker.js','ui.js','traffic.js','release-counts.js','style.css', ...readdirSync(resolve(base,'assets')).map(name=>'assets/'+name)]) {
   if (file.endsWith('.jpg')) {
     assets['/'+file] = {base64:readFileSync(resolve(base,file),'base64'),type:'image/jpeg'}
     continue
