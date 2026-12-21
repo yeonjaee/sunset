@@ -1,90 +1,118 @@
-<a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github">
-  <img src="docs/sunset-cover.png" width="100%" alt="Sunset — When does that AI model retire? A calendar for AI model shutdowns.">
-</a>
-
 <p align="center">
-  <a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github"><strong>Open Sunset</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/yeonjaee/sunset/releases/latest/download/Sunset.dmg">Download for Mac</a> &nbsp; · &nbsp;
-  <a href="#connect-codex-and-claude-code">Codex &amp; Claude Code</a>
+  <a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github">
+    <img src="docs/sunset-cover.png" width="100%" alt="Sunset — When does that AI model retire? A calendar for AI model shutdowns.">
+  </a>
 </p>
 
-Paste a model ID from your project into **Sunset** to find the provider’s deprecation notice, API shutdown date and suggested replacement.
+<p align="center">
+  <a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github"><strong>Open Sunset</strong></a>
+  &nbsp; &nbsp; · &nbsp; &nbsp;
+  <a href="https://github.com/yeonjaee/sunset/releases/latest/download/Sunset.dmg">Download for Mac</a>
+</p>
 
-Browse schedules for [OpenAI](https://sunset.yeonjaee.chatgpt.site/?provider=openai&utm_source=github), [Claude](https://sunset.yeonjaee.chatgpt.site/?provider=anthropic&utm_source=github), [Gemini](https://sunset.yeonjaee.chatgpt.site/?provider=google&utm_source=github), [DeepSeek](https://sunset.yeonjaee.chatgpt.site/?provider=deepseek&utm_source=github) and [Qwen](https://sunset.yeonjaee.chatgpt.site/?provider=qwen&utm_source=github). Sunset also monitors Z.ai.
+<p align="center">
+  <a href="#connect-codex-and-claude-code">Connect Codex or Claude Code</a>
+</p>
 
-A minimum support date tells you how long a provider promises support. Only a confirmed shutdown starts a countdown.
+## Find a model’s shutdown date
+
+Search **Sunset** for the model ID in your code. You’ll see the provider’s deprecation notice, API shutdown date and suggested replacement for your platform and region.
+
+[OpenAI](https://sunset.yeonjaee.chatgpt.site/?provider=openai&utm_source=github) &nbsp; &nbsp; [Claude](https://sunset.yeonjaee.chatgpt.site/?provider=anthropic&utm_source=github) &nbsp; &nbsp; [Gemini](https://sunset.yeonjaee.chatgpt.site/?provider=google&utm_source=github) &nbsp; &nbsp; [DeepSeek](https://sunset.yeonjaee.chatgpt.site/?provider=deepseek&utm_source=github) &nbsp; &nbsp; [Qwen](https://sunset.yeonjaee.chatgpt.site/?provider=qwen&utm_source=github) &nbsp; &nbsp; [Z.ai](https://sunset.yeonjaee.chatgpt.site/?provider=zai&utm_source=github)
+
+Only **confirmed shutdowns** start a countdown. Support can continue past a minimum support date.
+
+<br>
+
+<p align="center">
+  <img src="docs/sunset-demo.gif" width="720" alt="Looking up a model, copying a calendar link and setting Mac reminders for 30, 7 and 1 day before shutdown.">
+</p>
+
+<br>
 
 ## Follow the models you use
 
-1. **Find your version.** Check the model ID, platform and region against the original notice.
-2. **Subscribe on the web.** Select one or more models and choose **Subscribe**. Add the calendar link to your calendar app or paste the RSS link into a feed reader or Slack RSS.
-3. **Get a head start on Mac.** Star a model and choose when to be reminded. Turn on background sync to receive reminders after you quit Sunset.
+### Calendar, RSS and Slack
 
-<p align="center">
-  <img src="docs/sunset-demo.gif" width="800" alt="A model ID search opens a shutdown notice. The user copies a calendar link, stars the model on Mac and sets reminders for 30, 7 and 1 day before shutdown.">
-</p>
+Select your models on the [website](https://sunset.yeonjaee.chatgpt.site/?utm_source=github) and choose **Subscribe**.
 
-Want the full schedule? [Subscribe to all dates](https://sunset.yeonjaee.chatgpt.site/calendar/all.ics) · [Follow all changes via RSS](https://sunset.yeonjaee.chatgpt.site/rss/all.xml)
+- Add the **calendar link** to your calendar app for updated dates.
+- Paste the **RSS link** into a feed reader or Slack RSS for new notices.
 
-**Mac installation** · macOS 13 or later, Apple silicon and Intel. Apple has not notarized the app or standalone helper. Check the [release checksums](https://github.com/yeonjaee/sunset/releases/latest) and read the [installation guide](apps/macos/README.md#install-sunset) before opening either download.
+For all models, use the [full calendar](https://sunset.yeonjaee.chatgpt.site/calendar/all.ics) or the [full RSS feed](https://sunset.yeonjaee.chatgpt.site/rss/all.xml).
+
+### Mac reminders
+
+Star a model in [Sunset for Mac](https://github.com/yeonjaee/sunset/releases/latest/download/Sunset.dmg) and set your reminder dates in **Settings**.<br>
+Turn on **Sync in the background** to get reminders after you quit.
+
+**macOS 13 or later** &nbsp; · &nbsp; Apple silicon and Intel
+
+> Apple has not notarized the app or the standalone MCP helper.<br>
+> Check the [release checksums](https://github.com/yeonjaee/sunset/releases/latest) and [installation guide](apps/macos/README.md#install-sunset) before opening either download.
+
+<br>
 
 ## Connect Codex and Claude Code
 
-> Which models does this project call, and how soon do we need to switch?
+> Which models does this project use, and when do we need to switch?
 
-Your coding assistant finds model references in the project. Sunset’s local MCP server checks the IDs against its schedule. The two optional skills work without arguments and leave your code unchanged by default.
+Your coding assistant finds model IDs in your project. Sunset’s local MCP server checks them against the schedule.
 
-| Task | Codex CLI | Claude Code |
-| --- | --- | --- |
-| Find affected files, shutdown dates and official notices | `$sunset-check` | `/sunset-check` |
-| Plan replacements, tests and rollback | `$sunset-migrate` | `/sunset-migrate` |
+If Sunset is in **Applications**, use the commands below to read the Mac app’s synced schedule. For an offline snapshot, [set up the standalone helper](apps/macos/MCP/README.md#use-the-standalone-zip).
 
-<details>
-<summary><strong>Set up MCP and the two skills on macOS</strong></summary>
-
-### 1. Choose one helper
-
-If you installed Sunset in Applications, use the built-in helper to read the schedule synced by the Mac app. Run the commands for your client in Terminal.
-
-**[Codex CLI](https://developers.openai.com/codex/mcp/)**
+### Codex CLI
 
 ```sh
-codex mcp add sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
+codex mcp add sunset -- \
+  "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 codex mcp get sunset
 ```
 
-**[Claude Code](https://code.claude.com/docs/en/mcp)**
+### Claude Code
 
 ```sh
-claude mcp add --transport stdio --scope user sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
+claude mcp add --transport stdio --scope user sunset -- \
+  "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 claude mcp get sunset
 ```
 
-For an offline snapshot without the app, follow the [standalone ZIP instructions](apps/macos/MCP/README.md#use-the-standalone-zip). Keep `sunset.json` beside the executable and replace the folder to refresh the snapshot.
+[Verify or disconnect MCP](apps/macos/MCP/README.md#verify-or-disconnect)
 
-### 2. Install the skills
+### Optional project skills
 
-Unzip **Sunset-Skill** from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Copy both `sunset-check` and `sunset-migrate` folders into your client’s skills directory.
+Unzip **Sunset-Skill** from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Copy both skill folders to your client’s directory, then start a new session.
 
-- **Codex CLI** · `~/.agents/skills/`
-- **Claude Code** · `~/.claude/skills/`
+**Codex CLI** &nbsp; `~/.agents/skills/`
 
-Start a fresh session in your project. Run the check command first, then use the migration command if a model needs replacing.
+- `$sunset-check` finds affected files and shutdown dates.
+- `$sunset-migrate` plans replacements, tests and rollback.
 
-[Connection guide and troubleshooting](apps/macos/MCP/README.md#verify-or-disconnect)
+**Claude Code** &nbsp; `~/.claude/skills/`
 
-</details>
+- `/sunset-check` finds affected files and shutdown dates.
+- `/sunset-migrate` plans replacements, tests and rollback.
+
+Both skills work without arguments and leave your files unchanged by default.
+
+<br>
 
 ## Help keep dates accurate
 
-[Report a correction](CONTRIBUTING.md) or [suggest a provider](CONTRIBUTING.md#suggest-a-provider). A link to an official notice is a great place to start.
+Spotted a new date or a missing model? Send a link to the provider’s announcement.
 
-[♡ Sponsor Sunset](https://github.com/sponsors/yeonjaee) · [How we verify dates](docs/maintenance.md)
+[Report a correction](CONTRIBUTING.md#report-a-correction) &nbsp; &nbsp; [Suggest a provider](CONTRIBUTING.md#suggest-a-provider) &nbsp; &nbsp; [How we verify dates](docs/maintenance.md)
+
+[♡ Sponsor Sunset](https://github.com/sponsors/yeonjaee)
+
+<br>
 
 ## License
 
-Copyright (c) 2026 Sunset contributors. Maintained by [yeonjaee](https://github.com/yeonjaee).
+You can use, modify and share Sunset under the [GNU AGPL v3 only](LICENSE), including commercially. Sunset comes without warranty.
 
-You can use, modify and share Sunset under the [GNU AGPL v3 only](LICENSE), including commercially. If people interact with your modified version over a network, offer them its corresponding source code for free. Sunset comes without warranty.
+If you run a modified version over a network, offer its users the corresponding source code free of charge.
 
-[Source code](https://github.com/yeonjaee/sunset) · [Notices](NOTICE) · [Name and logo](BRAND.md)
+Copyright © 2026 Sunset contributors. Maintained by [yeonjaee](https://github.com/yeonjaee).
+
+[Notices](NOTICE) &nbsp; &nbsp; [Name and logo](BRAND.md)
