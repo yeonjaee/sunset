@@ -6,7 +6,7 @@ Check which AI models need a migration while planning work in Codex or Claude Co
 
 ## Use the standalone ZIP
 
-Verify the archive against the SHA-256 from the trusted distributor. The preview is ad hoc signed and Apple has not notarized it. If macOS blocks the executable, stop and verify its origin. Keep system security protections enabled.
+Download the **Sunset-MCP** ZIP from [Releases](https://github.com/yeonjaee/sunset/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`. The executable is ad hoc signed and Apple has not notarized it. If macOS blocks the executable, stop and verify its origin. Keep system security protections enabled.
 
 Move the entire extracted `Sunset-MCP` folder to `~/Applications` in your home directory. Keep the executable and `sunset.json` together. To update the offline schedule, replace the folder with a newer verified copy and start a new session.
 
@@ -37,7 +37,7 @@ claude mcp add --transport stdio --scope user sunset -- "/Applications/Sunset.ap
 
 ## Project commands
 
-After connecting the standalone server, unzip the companion **Sunset-Skill** archive. Copy both folders, `sunset-check` and `sunset-migrate`, to the skills directory for your client. Start a fresh session in your project.
+After connecting either helper, unzip **Sunset-Skill** from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Copy both folders, `sunset-check` and `sunset-migrate`, to the skills directory for your client. Start a fresh session in your project.
 
 | Client | Skills directory | Find commands |
 | --- | --- | --- |

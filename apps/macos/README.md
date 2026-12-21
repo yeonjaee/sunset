@@ -10,7 +10,7 @@ macOS 13 or later · Apple silicon and Intel
 
 **Apple has not notarized Sunset.** The app uses an ad hoc signature. macOS may block it because Apple cannot verify the developer or check this copy for malicious software. If you’re unsure, use [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) in your browser.
 
-1. Find the version you want on [Sunset’s official releases page](https://github.com/yeonjaee/sunset/releases). Download **Sunset.dmg**. If there’s no installer yet, use the web version.
+1. Download **Sunset.dmg** from [Sunset’s latest release](https://github.com/yeonjaee/sunset/releases/latest).
 2. In Terminal, type `shasum -a 256` followed by a space. Drag the downloaded DMG into the window and press Return. Compare all 64 characters with the SHA-256 on that release. Stop if the value is missing or differs. A matching hash alone cannot establish that software is safe.
 3. Open the DMG. Quit any running copy of Sunset, drag **Sunset** into **Applications**, then eject the disk image. Open Sunset from **Applications**.
 
@@ -22,7 +22,7 @@ macOS 13 or later · Apple silicon and Intel
 
 If the button is missing or your organization restricts installations, use the web version. Keep macOS security protections enabled. [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445)
 
-**Switching from 0.2.4 or 0.2.5** · The private previews require GitHub access. Once the public release is available, replace the app manually once using the steps above. Keep the same macOS account and check your followed models, notifications and background sync after opening the new app.
+**Switching from a private preview** · Replace the app manually once using the steps above, even if the preview also shows 0.4.0. Keep the same macOS account and check your followed models, notifications and background sync after opening the new app.
 
 ## Follow your first model
 

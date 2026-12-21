@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://sunset-models.steve112531.chatgpt.site/">Open Sunset Status</a> &nbsp;·&nbsp;
-  <a href="apps/macos/README.md">Mac guide</a> &nbsp;·&nbsp;
+  <a href="https://github.com/yeonjaee/sunset/releases/latest">Download for Mac</a> &nbsp;·&nbsp;
   <a href="#connect-codex-and-claude-code">Codex &amp; Claude Code</a>
 </p>
 
@@ -32,7 +32,7 @@ Confirmed retirements in the next seven days come first. Open a model to see the
 
 Select a model or a group in [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) and choose **Subscribe**. Copy the RSS or calendar link to follow changes, or download a snapshot.
 
-External readers, including Slack RSS, need a public feed. During a private preview, sign in to download a snapshot.
+Paste the RSS link into a feed reader or Slack RSS. Use the calendar link to keep dates in sync with your calendar app.
 
 ### On your Mac
 
@@ -53,9 +53,11 @@ With the [Sunset skills](apps/macos/MCP/README.md#project-commands) installed, t
 
 Both commands leave your code unchanged by default. Your assistant reads the project and sends only model identifiers and deployment scope to Sunset.
 
-Sunset MCP runs on **macOS 13 or later** on Apple silicon and Intel. The standalone preview works without the Mac app. Verify the ZIP’s SHA-256 before opening it. Apple has not notarized this build.
+Sunset MCP runs on **macOS 13 or later** on Apple silicon and Intel. Already using Sunset for Mac? [Connect the built-in helper](apps/macos/MCP/README.md#use-the-mac-app).
 
-Unzip the preview and move the entire `Sunset-MCP` folder to `~/Applications`. Keep `sunset.json` beside `sunset-mcp`. In Terminal, run the commands for your client.
+For standalone use, download **Sunset-MCP** and the optional **Sunset-Skill** ZIPs from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Verify the checksums in `SHA256SUMS.txt`. Apple has not notarized this build.
+
+Unzip the standalone package and move the entire `Sunset-MCP` folder to `~/Applications`. Keep `sunset.json` beside `sunset-mcp`. In Terminal, run the commands for your client.
 
 **[Codex](https://developers.openai.com/codex/mcp/)**
 
@@ -73,7 +75,7 @@ claude mcp get sunset
 
 If Claude Code reports **Not checked**, run `claude` in a project you trust and review the workspace prompt. Start a new session and ask the question above.
 
-Sunset’s `check_models` tool reads an offline snapshot. Replace the folder with a newer preview to refresh it. Already using Sunset for Mac 0.4.0 or later? [Connect its synced helper instead](apps/macos/MCP/README.md#use-the-mac-app).
+The standalone `check_models` tool reads an offline snapshot. Replace the folder with a newer release to refresh it.
 
 ## Help keep dates accurate
 
