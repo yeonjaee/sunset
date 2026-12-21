@@ -130,6 +130,23 @@ test('Gemini distinguishes earliest date, active, confirmed, rerouted and retire
   assert.equal(model('google:gemini-retired').status, 'retired');
 });
 
+test('Gemini accepts HTML model tables with header cells in the body and skips agents', () => {
+  const table = `<table>
+<thead><tr><th>Model</th><th>Release date</th><th>Shutdown date</th><th>Recommended replacement</th></tr></thead>
+<tbody>
+<tr><th>\n\n\`gemini-new\`\n\n</th><th>May 1, 2026</th><th>No shutdown date announced</th><th></th></tr>
+<tr><td>[\`gemini-old\`](/docs/models/gemini-old)</td><td>May 1, 2026</td><td>May 31, 2027</td><td>\`gemini-new\`</td></tr>
+</tbody></table>`;
+  const html = '## Models\n' + table + '\n## Agents\n' +
+    table.replace('Model', 'Agent').replace('gemini-new', 'agent-only');
+  const parsed = parseProvider('google', html);
+  assert.deepEqual(parsed.map(row => [row.id, row.status, row.replacement]), [
+    ['gemini-new', 'active', null], ['gemini-old', 'earliest', 'gemini-new'],
+  ]);
+  assert.equal(parseProvider('google', '### Deprecated models\n' + table)[1].status, 'retired');
+  assert.throws(() => parseProvider('google', table.replace('<th></th>', '')), /columns/);
+});
+
 test('Model Studio preserves region and source time without making up an hour', () => {
   assert.equal(model('qwen:qwen-plus').dateTime, '2027-01-19T10:00:00+08:00');
   assert.equal(model('qwen:qwen-plus-cn-sg').region, 'cn-sg');

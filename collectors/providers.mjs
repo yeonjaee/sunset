@@ -180,15 +180,26 @@ function parseAnthropic(text, add) {
   for (const [id, history] of past) addModel(id, { ...history, status: 'retired' });
 }
 
+function* googleTables(section) {
+  // The Markdown endpoint also serves HTML tables, including th cells in tbody.
+  for (const [, table] of section.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)) {
+    yield Array.from(table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi), ([, row]) =>
+      Array.from(row.matchAll(/<t([hd])\b[^>]*>([\s\S]*?)<\/t\1>/gi), ([, , cell]) => cell.trim()));
+  }
+  for (const [, table] of section.matchAll(/{% table %}([\s\S]*?){% \/table %}/g)) {
+    yield table.split(/^\s*---\s*$/m)
+      .map(row => row.split(/^[ \t]*\* /m).slice(1).map(cell => cell.trim()));
+  }
+}
+
 function parseGoogle(text, add) {
   // Google marks actual shutdowns by section. A date alone is only a lower bound.
   for (const section of text.split(/^#{2,3} /m)) {
     const retired = section.startsWith('Deprecated models');
-    for (const table of section.matchAll(/{% table %}([\s\S]*?){% \/table %}/g)) {
-      const [header, ...entries] = table[1].split(/^\s*---\s*$/m)
-        .map(row => row.split(/^[ \t]*\* /m).slice(1).map(cell => cell.trim()));
-      if (header[0] === 'Agent') continue;
-      assert.equal(header[2], 'Shutdown date');
+    for (const [header, ...entries] of googleTables(section)) {
+      if (header?.[0] === 'Agent') continue;
+      assert.deepEqual(header, ['Model', 'Release date', 'Shutdown date', 'Recommended replacement']);
+      assert(entries.length && entries.every(row => row.length === header.length), 'Invalid Gemini table columns');
       for (const [name, , shutdown, details] of entries) {
         const [id] = codes(name);
         const date = day(shutdown);
