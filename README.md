@@ -1,81 +1,79 @@
-<p align="center">
-  <img src="apps/status/assets/sunset.svg" width="56" alt="">
-</p>
-
-<h1 align="center">Sunset</h1>
+<a href="https://sunset-models.steve112531.chatgpt.site/?utm_source=github">
+  <img src="docs/sunset-cover.png" width="100%" alt="Sunset — When does that AI model retire? A calendar for AI model shutdowns.">
+</a>
 
 <p align="center">
-  <strong>Never miss a model sunset.</strong><br>
-  Track AI model deprecations, API shutdown dates and recommended replacements.
-</p>
-
-<p align="center">
-  <a href="https://sunset-models.steve112531.chatgpt.site/">Open Sunset Status</a> &nbsp;·&nbsp;
-  <a href="https://github.com/yeonjaee/sunset/releases/latest">Download for Mac</a> &nbsp;·&nbsp;
+  <a href="https://sunset-models.steve112531.chatgpt.site/?utm_source=github"><strong>Open Sunset</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/yeonjaee/sunset/releases/latest/download/Sunset.dmg">Download for Mac</a> &nbsp; · &nbsp;
   <a href="#connect-codex-and-claude-code">Codex &amp; Claude Code</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/sunset-mac-dark.png">
-  <img src="docs/sunset-mac.png" width="100%" alt="Sunset for Mac showing a confirmed retirement tomorrow, an automatic switch, and upcoming support milestones.">
-</picture>
+Paste a model ID from your project into **Sunset** to find the provider’s deprecation notice, API shutdown date and suggested replacement.
 
-## What’s changing?
-
-Search for a model by name or API ID. Sunset brings together official notices from **OpenAI, Anthropic, Google, DeepSeek, Qwen, and Z.ai**.
-
-Confirmed retirements in the next seven days come first. Open a model to see the original notice, the date, and any recommended replacement.
+Sunset tracks **OpenAI, Anthropic, Google, DeepSeek, Qwen and Z.ai**. A minimum support date tells you how long a provider promises support. Only a confirmed shutdown starts a countdown.
 
 ## Follow the models you use
 
-### On the web
+1. **Find your version.** Check the model ID, platform and region against the original notice.
+2. **Subscribe on the web.** Select one or more models and choose **Subscribe**. Add the calendar link to your calendar app or paste the RSS link into a feed reader or Slack RSS.
+3. **Get a head start on Mac.** Star a model and choose when to be reminded. Turn on background sync to receive reminders after you quit Sunset.
 
-Select a model or a group in [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) and choose **Subscribe**. Copy the RSS or calendar link to follow changes, or download a snapshot.
+<p align="center">
+  <img src="docs/sunset-demo.gif" width="800" alt="A model ID search opens a shutdown notice. The user copies a calendar link, stars the model on Mac and sets reminders for 30, 7 and 1 day before shutdown.">
+  <br>
+  <sub>21-second walkthrough · Dates shown are examples.</sub>
+</p>
 
-Paste the RSS link into a feed reader or Slack RSS. Use the calendar link to keep dates in sync with your calendar app.
+Want the full schedule? [Subscribe to all dates](https://sunset-models.steve112531.chatgpt.site/calendar/all.ics) · [Follow all changes via RSS](https://sunset-models.steve112531.chatgpt.site/rss/all.xml)
 
-### On your Mac
-
-In the [Mac app](apps/macos/README.md), star a model and choose when to get a reminder. Turn on background sync to keep receiving updates after you quit Sunset.
-
-Apple has not notarized the Mac app. Read the [installation guide](apps/macos/README.md#install-sunset) before opening the DMG.
+**Mac installation** · macOS 13 or later, Apple silicon and Intel. Apple has not notarized the app or standalone helper. Check the [release checksums](https://github.com/yeonjaee/sunset/releases/latest) and read the [installation guide](apps/macos/README.md#install-sunset) before opening either download.
 
 ## Connect Codex and Claude Code
 
-> Which AI models in this project are retiring? Show me where they’re used and how to replace them.
+> Which models does this project call, and how soon do we need to switch?
 
-With the [Sunset skills](apps/macos/MCP/README.md#project-commands) installed, type `$sunset` in Codex CLI or `/sunset` in Claude Code and pick a command. Both work without arguments.
+Your coding assistant finds model references in the project. Sunset’s local MCP server checks the IDs against its schedule. The two optional skills work without arguments and leave your code unchanged by default.
 
 | Task | Codex CLI | Claude Code |
 | --- | --- | --- |
-| Find affected models, files and shutdown dates | `$sunset-check` | `/sunset-check` |
+| Find affected files, shutdown dates and official notices | `$sunset-check` | `/sunset-check` |
 | Plan replacements, tests and rollback | `$sunset-migrate` | `/sunset-migrate` |
 
-Both commands leave your code unchanged by default. Your assistant reads the project and sends only model identifiers and deployment scope to Sunset.
+<details>
+<summary><strong>Set up MCP and the two skills on macOS</strong></summary>
 
-Sunset MCP runs on **macOS 13 or later** on Apple silicon and Intel. Already using Sunset for Mac? [Connect the built-in helper](apps/macos/MCP/README.md#use-the-mac-app).
+### 1. Choose one helper
 
-For standalone use, download **Sunset-MCP** and the optional **Sunset-Skill** ZIPs from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Verify the checksums in `SHA256SUMS.txt`. Apple has not notarized this build.
+If you installed Sunset in Applications, use the built-in helper to read the schedule synced by the Mac app. Run the commands for your client in Terminal.
 
-Unzip the standalone package and move the entire `Sunset-MCP` folder to `~/Applications`. Keep `sunset.json` beside `sunset-mcp`. In Terminal, run the commands for your client.
-
-**[Codex](https://developers.openai.com/codex/mcp/)**
+**[Codex CLI](https://developers.openai.com/codex/mcp/)**
 
 ```sh
-codex mcp add sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+codex mcp add sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 codex mcp get sunset
 ```
 
-**[Claude Code](https://code.claude.com/docs/en/mcp)** · across your projects
+**[Claude Code](https://code.claude.com/docs/en/mcp)**
 
 ```sh
-claude mcp add --transport stdio --scope user sunset -- "$HOME/Applications/Sunset-MCP/sunset-mcp"
+claude mcp add --transport stdio --scope user sunset -- "/Applications/Sunset.app/Contents/Helpers/sunset-mcp"
 claude mcp get sunset
 ```
 
-If Claude Code reports **Not checked**, run `claude` in a project you trust and review the workspace prompt. Start a new session and ask the question above.
+For an offline snapshot without the app, follow the [standalone ZIP instructions](apps/macos/MCP/README.md#use-the-standalone-zip). Keep `sunset.json` beside the executable and replace the folder to refresh the snapshot.
 
-The standalone `check_models` tool reads an offline snapshot. Replace the folder with a newer release to refresh it.
+### 2. Install the skills
+
+Unzip **Sunset-Skill** from [Releases](https://github.com/yeonjaee/sunset/releases/latest). Copy both `sunset-check` and `sunset-migrate` folders into your client’s skills directory.
+
+- **Codex CLI** · `~/.agents/skills/`
+- **Claude Code** · `~/.claude/skills/`
+
+Start a fresh session in your project. Run the check command first, then use the migration command if a model needs replacing.
+
+[Connection guide and troubleshooting](apps/macos/MCP/README.md#verify-or-disconnect)
+
+</details>
 
 ## Help keep dates accurate
 
