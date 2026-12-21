@@ -1,0 +1,8 @@
+{
+  "name": "sunset",
+  "version": "0.4.0",
+  "description": "Check AI model shutdown dates and plan migrations on macOS with a local schedule and links to provider notices.",
+  "author": { "name": "yeonjaee" },
+  "network": { "hosts": [] },
+  "license": "AGPL-3.0-only"
+}

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mode=${1:-app}
 adhoc_release=0
 case "$mode" in
-  test|app|dmg|release) ;;
+  test|mcp|app|dmg|release) ;;
   release-adhoc)
     if [[ "${SUNSET_PUBLIC:-0}" != 1 ]]; then
       echo "release-adhoc requires SUNSET_PUBLIC=1" >&2
@@ -17,7 +17,7 @@ case "$mode" in
     fi
     mode=release
     adhoc_release=1 ;;
-  *) echo "Usage: bash apps/macos/build.sh [test|app|dmg|release|release-adhoc]" >&2; exit 2 ;;
+  *) echo "Usage: bash apps/macos/build.sh [test|mcp|app|dmg|release|release-adhoc]" >&2; exit 2 ;;
 esac
 public=${SUNSET_PUBLIC:-0}
 case "$public" in
@@ -43,6 +43,33 @@ case "${SUNSET_PRIVATE_SYNC:-0}" in
      fi ;;
   *) echo "SUNSET_PRIVATE_SYNC must be 0 or 1" >&2; exit 2 ;;
 esac
+mkdir -p .build/cache
+src=../../data/sunset.json
+flags=(-swift-version 5 -module-cache-path "$PWD/.build/cache" -sdk "$(xcrun --sdk macosx --show-sdk-path)")
+mcp_sources=(Sources/Catalog.swift Sources/Localization.swift Sources/CatalogCache.swift MCP/*.swift)
+sign=(-s -)
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then sign=(-s "$SIGN_IDENTITY" --timestamp --options runtime); fi
+build_mcp() {
+  local helper="$1" arch
+  for arch in arm64 x86_64; do
+    xcrun swiftc "${flags[@]}" -O -whole-module-optimization -target "$arch-apple-macos13" -module-name SunsetMCP "${mcp_sources[@]}" -o ".build/mcp-$arch"
+  done
+  xcrun lipo -create .build/mcp-arm64 .build/mcp-x86_64 -output "$helper"
+  codesign --force "${sign[@]}" -i org.sunset-models.Sunset.mcp "$helper"
+}
+
+if [[ "$mode" == mcp || "$mode" == test ]]; then
+  out="$(mktemp -d .build/mcp.XXXXXX)"
+  build_mcp "$out/sunset-mcp"
+  bash MCP/package.sh --standalone "$out"
+  if [[ "$mode" == mcp ]]; then
+    echo "$PWD/$out"
+    exit
+  fi
+  trap 'rm -rf "$out"' EXIT
+  node Tests/mcp-packages.mjs "$out"
+  SUNSET_MCP_BIN="$PWD/$out/sunset-mcp" node --test Tests/mcp.test.mjs
+fi
 agent=org.sunset-models.Sunset.sync.plist
 plutil -lint Info.plist "$agent"
 executable="$(plutil -extract CFBundleExecutable raw Info.plist)"
@@ -51,9 +78,6 @@ executable="$(plutil -extract CFBundleExecutable raw Info.plist)"
 [[ "$(plutil -extract ProgramArguments.0 raw "$agent")" == "$executable" ]]
 [[ "$(plutil -extract ProgramArguments.1 raw "$agent")" == "--background-sync" ]]
 [[ "$(plutil -extract StartCalendarInterval.Minute raw -expect integer "$agent")" == 30 ]]
-mkdir -p .build/cache
-src=../../data/sunset.json
-flags=(-swift-version 5 -module-cache-path "$PWD/.build/cache" -sdk "$(xcrun --show-sdk-path)")
 xcrun swiftc "${flags[@]}" Sources/Catalog.swift Sources/Localization.swift Sources/PrivateSync.swift Sources/BackgroundSync.swift \
   Sources/UpdateManifest.swift Sources/AppRelease.swift Sources/UpdateInstaller.swift Tests/UpdateManifestTests.swift Tests/main.swift -o .build/test
 .build/test "$src"
@@ -72,7 +96,7 @@ if [[ "$adhoc_release" == 1 ]]; then
   echo "Building without Developer ID or Apple notarization. Signed update metadata is still required."
 fi
 app="$out/Sunset.app"
-mkdir -p "$app"/Contents/{MacOS,Resources,Library/LaunchAgents} .build/Sunset.iconset
+mkdir -p "$app"/Contents/{MacOS,Resources,Helpers,Library/LaunchAgents} .build/Sunset.iconset
 cp "$agent" "$app/Contents/Library/LaunchAgents/$agent"
 cp "$src" "$app/Contents/Resources/sunset.json"
 cp ../../LICENSE "$app/Contents/Resources/LICENSE.txt"
@@ -123,8 +147,9 @@ xcrun lipo -create .build/arm64 .build/x86_64 -output "$app/Contents/MacOS/Sunse
 archs="$(xcrun lipo -archs "$app/Contents/MacOS/Sunset")"
 echo "Architectures: $archs"
 [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || exit 1
-sign=(-s -)
-if [[ -n "${SIGN_IDENTITY:-}" ]]; then sign=(-s "$SIGN_IDENTITY" --timestamp --options runtime); fi
+helper="$app/Contents/Helpers/sunset-mcp"
+build_mcp "$helper"
+[[ "$(xcrun lipo -archs "$helper")" == "$archs" ]] || exit 1
 codesign --force "${sign[@]}" "$app"
 codesign --verify --deep --strict --all-architectures "$app"
 echo "$PWD/$app"

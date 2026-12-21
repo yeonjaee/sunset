@@ -5,8 +5,7 @@ import UserNotifications
 @MainActor
 final class SunsetStore: ObservableObject {
     private static let defaults = UserDefaults.standard
-    private static let cache = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Sunset/sunset.json")
+    private static let cache = CatalogCache.file
     private static let source = (Bundle.main.object(forInfoDictionaryKey: "SunsetDataURL") as? String)
         .flatMap(URL.init(string:)).flatMap { $0.scheme == "https" && $0.host != nil ? $0 : nil }
     private static let bundled = Bundle.main.url(forResource: "sunset", withExtension: "json")
@@ -112,6 +111,7 @@ final class SunsetStore: ObservableObject {
                     try PrivateSync.fetch(repository: repository)
                 }.value
                 try install(data)
+                CatalogCache.recordSync(data)
             } else if let url = Self.source {
                 try await refreshURL(url)
             }
@@ -135,9 +135,11 @@ final class SunsetStore: ObservableObject {
             throw URLError(.badServerResponse)
         }
         switch http.statusCode {
-        case 304 where catalog != nil: break
+        case 304 where catalog != nil:
+            if let copy = CatalogCache.verifiedCopy() { CatalogCache.recordSync(copy.data) }
         case 200:
             try install(data)
+            CatalogCache.recordSync(data)
             stored.set(http.value(forHTTPHeaderField: "ETag"), forKey: "etag")
             stored.set(catalog?.updatedAt, forKey: "cachedVersion")
             stored.set(url.absoluteString, forKey: "remoteURL")

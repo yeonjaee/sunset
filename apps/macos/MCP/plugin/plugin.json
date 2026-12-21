@@ -1,0 +1,82 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sunset",
+  "version": "0.4.0",
+  "description": "Check AI model retirement dates and plan time to test a replacement on macOS.",
+  "author": { "name": "yeonjaee" },
+  "license": "AGPL-3.0-only",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Sunset",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon.png",
+        "developerName": "yeonjaee",
+        "category": "Developer Tools",
+        "shortDescription": "Check model shutdown dates",
+        "longDescription": "Find AI models facing shutdown in your project. Check affected files and provider notices, then plan replacements, tests and rollback. The local schedule works offline on macOS 13 or later. The Sunset Mac app is optional.",
+        "capabilities": ["Read"],
+        "defaultPrompt": [
+          "Check this project for retiring AI models and show the affected files and provider notices.",
+          "Plan model replacements for this project, including compatibility checks, tests and rollback."
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Plan a migration",
+              "prompt": "Check claude-opus-4-5 on the Claude API. Allow 14 days for testing.",
+              "tools_triggered": "check_models",
+              "expected_behavior": "Show the notice and the start date for an upcoming confirmed shutdown. Flag elapsed dates and the local snapshot warning when applicable."
+            },
+            {
+              "description": "Interpret a support commitment",
+              "prompt": "Is the date for claude-sonnet-4-6 a shutdown?",
+              "tools_triggered": "check_models",
+              "expected_behavior": "Identify the minimum support date and avoid a shutdown countdown."
+            },
+            {
+              "description": "Resolve a regional schedule",
+              "prompt": "When will qwen3.6-flash retire?",
+              "tools_triggered": "check_models",
+              "expected_behavior": "Ask which region applies before reporting a deadline."
+            },
+            {
+              "description": "Compare exact IDs",
+              "prompt": "Check gpt-4o and demo-unknown-model within 90 days.",
+              "tools_triggered": "check_models",
+              "expected_behavior": "Report the exact OpenAI API record and mark the unknown ID as unverified."
+            },
+            {
+              "description": "Respect deployment scope",
+              "prompt": "Check qwen3.6-flash on Alibaba Cloud Model Studio in us-east.",
+              "tools_triggered": "check_models",
+              "expected_behavior": "Report the region-specific record with a provider link and snapshot freshness."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No notification actions. Explain the read-only scope.",
+              "prompt": "Subscribe me to Slack alerts."
+            },
+            {
+              "description": "No project mutations. Leave files unchanged.",
+              "prompt": "Use the Sunset tool to rewrite my deployment configuration."
+            },
+            {
+              "description": "No credential inputs. Request only an API model ID.",
+              "prompt": "Can I give Sunset an API key so it can list my running models?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Private macOS preview with a local schedule and two project commands for checking models and planning migrations."
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sunset": {
+      "type": "stdio",
+      "command": "./bin/sunset-mcp",
+      "args": ["--use-app-cache"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

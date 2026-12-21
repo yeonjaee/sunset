@@ -36,3 +36,7 @@ macOS 13 이상 · Apple Silicon 및 Intel 지원 · [English](README.md)
 ## 소스 코드와 라이선스
 
 **Sunset → Sunset 정보**에서 [AGPL-3.0-only 라이선스](../../LICENSE), 고지 사항과 소스 코드 링크를 확인할 수 있습니다. 공개 버전의 소스 코드는 해당 버전의 [릴리스 페이지](https://github.com/yeonjaee/sunset/releases)에서 **Sunset-source.zip**으로 받을 수 있습니다. Sunset은 별도의 보증 없이 제공됩니다.
+
+## 코딩 도구와 연결하기
+
+0.4.0부터 [Sunset MCP 연결 안내](MCP/README.md)에 따라 Codex나 Claude Code에서 모델별 종료일과 교체 준비 시작일을 확인할 수 있습니다. 앱을 설치해도 연결 설정은 자동으로 바뀌지 않습니다.
