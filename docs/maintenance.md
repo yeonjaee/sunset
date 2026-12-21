@@ -29,4 +29,4 @@ Sunset keeps daily totals for page views, referral channels, installer requests,
 
 Your browser saves the date of your last visit to estimate daily visitors in Korean time. A second browser counts separately. A feed reader can request the same feed many times, and a download request cannot tell us whether you installed the app.
 
-[Open Sunset Status](https://sunset-models.steve112531.chatgpt.site/) · [Report a correction](../CONTRIBUTING.md)
+[Open Sunset Status](https://sunset.yeonjaee.chatgpt.site/) · [Report a correction](../CONTRIBUTING.md)

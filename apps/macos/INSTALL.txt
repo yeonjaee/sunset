@@ -64,4 +64,4 @@ même pour Sunset. Si ce bouton est absent, utilisez la version web.
 https://support.apple.com/fr-fr/102445
 
 Sunset on the web
-https://sunset-models.steve112531.chatgpt.site/
+https://sunset.yeonjaee.chatgpt.site/

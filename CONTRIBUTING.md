@@ -4,7 +4,7 @@ Found a date that changed or a model we missed? You can help with a single link 
 
 ## Report a correction
 
-1. Open the model in [Sunset Status](https://sunset-models.steve112531.chatgpt.site/).
+1. Open the model in [Sunset Status](https://sunset.yeonjaee.chatgpt.site/).
 2. Compare the schedule with the provider’s notice.
 3. [Send a correction](https://github.com/yeonjaee/sunset/issues/new?template=schedule.yml) with the model ID, the official link, and what changed.
 

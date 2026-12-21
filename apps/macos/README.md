@@ -2,13 +2,13 @@
 
 Get a reminder before a model you use retires, even when Sunset is closed.
 
-[Open Sunset Status](https://sunset-models.steve112531.chatgpt.site/) · [한국어](README.ko.md) · [日本語 · 简体中文 · Français](INSTALL.txt)
+[Open Sunset Status](https://sunset.yeonjaee.chatgpt.site/) · [한국어](README.ko.md) · [日本語 · 简体中文 · Français](INSTALL.txt)
 
 ## Install Sunset
 
 macOS 13 or later · Apple silicon and Intel
 
-**Apple has not notarized Sunset.** The app uses an ad hoc signature. macOS may block it because Apple cannot verify the developer or check this copy for malicious software. If you’re unsure, use [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) in your browser.
+**Apple has not notarized Sunset.** The app uses an ad hoc signature. macOS may block it because Apple cannot verify the developer or check this copy for malicious software. If you’re unsure, use [Sunset Status](https://sunset.yeonjaee.chatgpt.site/) in your browser.
 
 1. Download **Sunset.dmg** from [Sunset’s latest release](https://github.com/yeonjaee/sunset/releases/latest).
 2. In Terminal, type `shasum -a 256` followed by a space. Drag the downloaded DMG into the window and press Return. Compare all 64 characters with the SHA-256 on that release. Stop if the value is missing or differs. A matching hash alone cannot establish that software is safe.

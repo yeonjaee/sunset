@@ -1,6 +1,6 @@
 # Using the Sunset name and logo
 
-Sunset is maintained by [yeonjaee](https://github.com/yeonjaee). The official project lives at [yeonjaee/sunset](https://github.com/yeonjaee/sunset). Its website is [Sunset Status](https://sunset-models.steve112531.chatgpt.site/) and its Mac releases are listed on [GitHub Releases](https://github.com/yeonjaee/sunset/releases).
+Sunset is maintained by [yeonjaee](https://github.com/yeonjaee). The official project lives at [yeonjaee/sunset](https://github.com/yeonjaee/sunset). Its website is [Sunset Status](https://sunset.yeonjaee.chatgpt.site/) and its Mac releases are listed on [GitHub Releases](https://github.com/yeonjaee/sunset/releases).
 
 ## Referring to Sunset
 

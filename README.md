@@ -1,9 +1,9 @@
-<a href="https://sunset-models.steve112531.chatgpt.site/?utm_source=github">
+<a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github">
   <img src="docs/sunset-cover.png" width="100%" alt="Sunset — When does that AI model retire? A calendar for AI model shutdowns.">
 </a>
 
 <p align="center">
-  <a href="https://sunset-models.steve112531.chatgpt.site/?utm_source=github"><strong>Open Sunset</strong></a> &nbsp; · &nbsp;
+  <a href="https://sunset.yeonjaee.chatgpt.site/?utm_source=github"><strong>Open Sunset</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/yeonjaee/sunset/releases/latest/download/Sunset.dmg">Download for Mac</a> &nbsp; · &nbsp;
   <a href="#connect-codex-and-claude-code">Codex &amp; Claude Code</a>
 </p>
@@ -22,7 +22,7 @@ Sunset tracks **OpenAI, Anthropic, Google, DeepSeek, Qwen and Z.ai**. A minimum 
   <img src="docs/sunset-demo.gif" width="800" alt="A model ID search opens a shutdown notice. The user copies a calendar link, stars the model on Mac and sets reminders for 30, 7 and 1 day before shutdown.">
 </p>
 
-Want the full schedule? [Subscribe to all dates](https://sunset-models.steve112531.chatgpt.site/calendar/all.ics) · [Follow all changes via RSS](https://sunset-models.steve112531.chatgpt.site/rss/all.xml)
+Want the full schedule? [Subscribe to all dates](https://sunset.yeonjaee.chatgpt.site/calendar/all.ics) · [Follow all changes via RSS](https://sunset.yeonjaee.chatgpt.site/rss/all.xml)
 
 **Mac installation** · macOS 13 or later, Apple silicon and Intel. Apple has not notarized the app or standalone helper. Check the [release checksums](https://github.com/yeonjaee/sunset/releases/latest) and read the [installation guide](apps/macos/README.md#install-sunset) before opening either download.
 

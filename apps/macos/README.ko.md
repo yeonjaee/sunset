@@ -2,7 +2,7 @@
 
 macOS 13 이상 · Apple Silicon 및 Intel 지원 · [English](README.md)
 
-**Apple 공증을 받지 않은 앱입니다.** macOS가 개발자 신원이나 악성 소프트웨어 여부를 확인할 수 없어 실행을 차단할 수 있습니다. 설치가 부담스러우면 [Sunset 웹사이트](https://sunset-models.steve112531.chatgpt.site/)를 이용하세요.
+**Apple 공증을 받지 않은 앱입니다.** macOS가 개발자 신원이나 악성 소프트웨어 여부를 확인할 수 없어 실행을 차단할 수 있습니다. 설치가 부담스러우면 [Sunset 웹사이트](https://sunset.yeonjaee.chatgpt.site/)를 이용하세요.
 
 ## 다운로드와 파일 확인
 
