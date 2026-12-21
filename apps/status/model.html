@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<!--SEO-->
+<link rel="icon" href="/assets/sunset.svg">
+<link rel="license" href="/LICENSE">
+<link rel="stylesheet" href="/style.css">
+<script>
+let theme
+try { theme=JSON.parse(localStorage.getItem('sunset.theme')) } catch {}
+const system=matchMedia('(prefers-color-scheme: dark)')
+function applyTheme(){
+  document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:system.matches?'dark':'light'
+}
+system.addEventListener('change',applyTheme)
+applyTheme()
+</script>
+<!--TRAFFIC-->
+</head>
+<body class="modelPage">
+<header><div class="wrap top">
+  <a class="brand" href="{{home}}"><img width="33" height="29" alt="" src="/assets/sunset.svg">Sunset</a>
+  <div class="languages">{{languages}}</div>
+</div></header>
+<main class="wrap">
+  <a class="back" href="{{providerUrl}}">{{provider}} · {{schedule}}</a>
+  <article>
+    <div class="hero">
+      <span>{{platform}} · {{region}}</span>
+      <h1>{{id}}</h1>
+      <p>{{status}}</p>
+    </div>
+    <dl>{{facts}}</dl>
+    <div class="actions">
+      <a class="sourceLink" href="{{source}}" rel="noopener noreferrer">{{official}}</a>
+      <a class="btn" href="{{subscribeUrl}}">{{subscribe}}</a>
+    </div>
+    {{history}}
+    <div class="downloads">
+      <a href="{{rss}}">RSS</a>
+      <a href="{{ics}}">iCalendar (.ics)</a>
+    </div>
+  </article>
+</main>
+</body></html>

@@ -12,6 +12,23 @@ const origin = 'https://sunset.example'
 const url = path => new URL(path, origin)
 const languages = ['en','ko','ja','zh','fr']
 
+test('the personal site retains one verification tag across deployments without publishing it in the source',async()=>{
+  const token='sample_verification-0123456789'
+  const snapshot={models:[],events:[],updatedAt:'2026-01-01T00:00:00Z'}
+  const render=async (preview,value,path='/')=>{
+    const app=createApp({assets:{index:{body:page}},snapshot,preview})
+    return (await app.fetch(new Request(url(path)),{SUNSET_GOOGLE_SITE_VERIFICATION:value})).text()
+  }
+  const first=await render(false,token)
+  assert.equal(first.split('</head>')[0].split('google-site-verification').length,2)
+  assert.ok(first.includes('name="google-site-verification" content="'+token+'"'))
+  assert.ok(!(first.split('</head>')[1].includes(token)))
+  assert.ok((await render(false,token,'/?lang=ko')).includes(token))
+  assert.ok(!(await render(true,token)).includes(token))
+  assert.ok(!(await render(false,'"></head><script>')).includes('google-site-verification'))
+  assert.ok(!(await render(false,undefined,'/?SUNSET_GOOGLE_SITE_VERIFICATION='+token)).includes(token))
+})
+
 test('each canonical landing page is localized before JavaScript and excludes tracking parameters', () => {
   for (const [index, lang] of languages.entries()) {
     const t = key => index ? translations[key][index - 1] : key
@@ -126,4 +143,60 @@ test('private pages remain non-indexable and ignore unrecognized language input'
   assert.match(await seoFile(url('/robots.txt'),true).text(),/Disallow: \//)
   assert.equal(seoFile(url('/sitemap.xml'),true).status,404)
   assert.equal(seoHTML('<!--STATE-->',url('/'),true),'<!--STATE-->')
+})
+
+test('localized model pages use the exact regional key, dated notices and matching subscriptions',async()=>{
+  const example={provider:'qwen',platform:'Model Studio',id:'demo',key:'qwen:demo-us-east',region:'us-east',
+    status:'earliest',date:'2027-03-15',announced:'2026-12-10',replacement:'demo-2',source:'https://www.alibabacloud.com/example.md'}
+  const variant=(id,attrs)=>({...example,id,key:'qwen:'+id,...attrs})
+  const models=[example,variant('minimum',{status:'active',date:null,notBefore:'2027-03-15'}),
+    variant('unlisted',{status:'unknown'}),variant('unknown-date',{date:null,announced:null}),
+    variant('bad',{source:'javascript:alert(1)'}),variant('notice',{status:'deprecated',date:null}),
+    variant('unsafe',{id:'x</script><script>',replacement:'"><img onerror="bad"'})]
+  const snapshot={models,events:[{key:example.key,type:'change',date:example.date,previousDate:'2027-01-15',
+    publishedAt:'2026-12-12T00:00:00Z'}]}
+  const assets={index:{body:page},model:{body:read('model.html')}}
+  const app=createApp({assets,snapshot,preview:false})
+  const get=async path=>(await app.fetch(new Request(url(path)))).text()
+  const sitemap=await get('/sitemap.xml')
+  const path='/models/qwen/demo-us-east'
+  assert.match(await get('/?provider=qwen'),/href="\/models\/qwen\/demo-us-east"/)
+  assert.equal((sitemap.match(/\/models\//g)||[]).length,15)
+  for(const lang of languages){
+    const canonical=origin+path+(lang==='en'?'':'?lang='+lang)
+    assert.ok(sitemap.includes('<loc>'+canonical+'</loc>'))
+    const html=await get(path+'?lang='+lang+'&utm_source=test&provider=openai')
+    assert.ok(html.includes('<link rel="canonical" href="'+canonical+'">'))
+    assert.ok(html.includes('property="og:url" content="'+canonical+'"'))
+    assert.equal(html.match(/hreflang=/g).length>=6,true)
+    assert.match(html,/<title>[^<]*demo/)
+    assert.match(html,/<h1>demo<\/h1>/)
+    assert.ok(html.includes('href="/rss/qwen/demo-us-east.xml?lang='+lang+'"'))
+    assert.ok(html.includes('href="/calendar/qwen/demo-us-east.ics?lang='+lang+'"'))
+    assert.match(html,/2027-01-15/)
+    assert.match(html,/2027-03-15/)
+    const hero=html.match(/<h1>demo<\/h1>\s*<p>([^<]+)<\/p>/)[1]
+    assert.ok(!hero.includes('2027-03-15'))
+    if(lang==='ko')assert.match(hero,/확정되지 않았습니다/)
+    if(lang==='en')assert.match(hero,/still open/)
+    assert.match(html,/demo-2/)
+    assert.match(html,/https:\/\/www.alibabacloud.com\/example/)
+    assert.doesNotMatch(html,/utm_source|<script id="state"|noindex|<!--SEO-->/)
+    const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+    assert.equal(schema.url,canonical)
+    if(lang==='ko')assert.match(html,/가장 이른 종료 가능일/)
+  }
+  const unsafe=await get('/models/qwen/unsafe')
+  assert.doesNotMatch(unsafe,/<\/script><script>|<img onerror=/)
+  assert.match(unsafe,/&lt;script&gt;/)
+  for(const id of ['demo','unlisted','minimum','unknown-date','bad','missing','%ZZ','__proto__']){
+    assert.equal((await app.fetch(new Request(url('/models/qwen/'+id)))).status,404,id)
+  }
+  const notice=await get('/models/qwen/notice')
+  assert.match(notice,/Deprecated/)
+  assert.match(notice,/has not set a retirement date/)
+  assert.doesNotMatch(notice,/2027-03-15|Confirmed shutdown/)
+  const privateApp=createApp({assets,snapshot})
+  assert.match(await (await privateApp.fetch(new Request(url(path)))).text(),/noindex, nofollow/)
+  assert.equal((await app.fetch(new Request(url(path),{method:'HEAD'}))).body,null)
 })

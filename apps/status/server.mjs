@@ -1,5 +1,6 @@
 import { feedResponse } from './feeds.mjs'
 import { seoFile, seoHTML } from './seo.mjs'
+import { modelPath } from './model.mjs'
 import { countTraffic, insights, recordView } from './insights.mjs'
 
 // Keep malformed remote rows from replacing the last readable bundle.
@@ -154,7 +155,7 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
         const body = asset.base64 ? Uint8Array.from(atob(asset.base64), c=>c.charCodeAt(0)) : asset.body
         return new Response(request.method === 'HEAD' ? null : body,{headers:{'content-type':asset.type,'cache-control':'public, max-age=0, must-revalidate','x-content-type-options':'nosniff'}})
       }
-      if (!['/', '/index.html'].includes(path) && !/^\/(rss|calendar)\//.test(path)) return new Response('Not found',{status:404})
+      if (!['/', '/index.html'].includes(path) && !/^\/(rss|calendar|models)\//.test(path)) return new Response('Not found',{status:404})
       if (privateSync) {
         try {
           const stored = await env.BUCKET.get(snapshotKey)
@@ -167,6 +168,13 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
         }
       }
       const {data,mode,checked} = privateSync ? cache : await read()
+      const htmlHeaders={'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}
+      if (path.startsWith('/models/')) {
+        const model=data.models.find(m=>modelPath(m)===path)
+        if (!model) return new Response('Not found',{status:404})
+        const html=request.method==='HEAD' ? null : seoHTML(assets.model.body,url,preview,[],{model,events:data.events})
+        return new Response(html,{headers:htmlHeaders})
+      }
       const feed = feedResponse(request, data)
       if (feed) {
         if (feed.ok && request.method === 'GET') {
@@ -186,14 +194,14 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
       }
       // Older v1 bundles have no type. Keep this UI metadata off event snapshots
       // so a history row always uses the type of its model.
-      const models = data.models.map(m => typeof m.modelType === 'string' && m.modelType
-        ? m : { ...m, modelType: bundledTypes.get(m.key) || 'other' })
+      const models = data.models.map(m => ({...m,page:modelPath(m),
+        modelType:typeof m.modelType === 'string' && m.modelType ? m.modelType : bundledTypes.get(m.key) || 'other'}))
       const events = data.events.map(e => 'modelType' in e ? { ...e, modelType: undefined } : e)
       const state = JSON.stringify({models,events,updatedAt:data.updatedAt,mode,checked,repository,sourceRevision,preview,privateSync,sponsorURL,macDownload}).replaceAll('<','\\u003c')
       if (refresh) return new Response(state,{headers})
-      return new Response(request.method === 'HEAD' ? null : seoHTML(assets.index.body,url,preview,models).replace('<!--STATE-->', () => state), {
-        headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}
-      })
+      const html=request.method==='HEAD' ? null : seoHTML(assets.index.body,url,preview,models,
+        {verification:env.SUNSET_GOOGLE_SITE_VERIFICATION}).replace('<!--STATE-->', () => state)
+      return new Response(html,{headers:htmlHeaders})
     }
   }
 }

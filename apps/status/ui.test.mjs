@@ -45,6 +45,17 @@ test('provider landing pages keep the selected schedule and feed after scripts l
   assert.match(page('?provider=constructor',{models:rows}).element('rows').innerHTML,/alpha/)
 })
 
+test('model links use the current language, open matching subscriptions and preserve legacy details',()=>{
+  const state={models:[{...models[0],page:'/models/openai/alpha'},models[1]]}
+  const ui=page('?lang=ko&model=openai%3Aalpha&subscribe=1',state)
+  assert.match(ui.element('rows').innerHTML,/href="\/models\/openai\/alpha\?lang=ko"/)
+  assert.doesNotMatch(ui.element('rows').innerHTML,/href="[^"]*beta/)
+  assert.match(ui.element('xml').href,/\/rss\/openai\/alpha.xml\?lang=ko/)
+  assert.match(ui.element('download').href,/\/calendar\/openai\/alpha.ics\?lang=ko/)
+  const old=page('?model=openai%3Aalpha',state)
+  assert.match(old.element('dialogbody').innerHTML,/class="statusNote"/)
+})
+
 test('prioritize confirmed retirements through day seven and keep date sorting available',()=>{
   const {scheduleOrder,element}=page()
   const dates=[

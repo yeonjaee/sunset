@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 
 const base = fileURLToPath(new URL('.',import.meta.url))
 const read = name => readFileSync(resolve(base,name),'utf8')
-const assets = {index:{body:read('index.html')},insights:{body:read('insights.html')}}
+const assets = {index:{body:read('index.html')},model:{body:read('model.html')},insights:{body:read('insights.html')}}
 // Standalone Sites builds stage the repository notices beside the snapshot.
 const standalone = existsSync(resolve(base,'sunset.json'))
 const notices = {
@@ -29,7 +29,9 @@ for (const file of ['strings.js','picker.js','ui.js','traffic.js','release-count
   // A cached, older UI script may expect different controls in the new HTML.
   if (!file.startsWith('assets/')) {
     const version = createHash('sha256').update(body).digest('hex').slice(0,12)
-    assets.index.body = assets.index.body.replace('"/'+file+'"','"/'+file+'?v='+version+'"')
+    for (const asset of [assets.index,assets.model]) {
+      asset.body = asset.body.replace('"/'+file+'"','"/'+file+'?v='+version+'"')
+    }
   }
   assets['/'+file] = {body,type:(mime[file.split('.').pop()] || 'text/plain') + '; charset=utf-8'}
 }
@@ -59,7 +61,7 @@ if (options.preview) {
   }
 }
 // Bundle dependency-free modules for the single-file Sites Worker.
-const source = ['feeds.mjs','seo.mjs','insights.mjs','server.mjs']
+const source = ['feeds.mjs','model.mjs','seo.mjs','insights.mjs','server.mjs']
   .map(file=>read(file).replace(/^import .* from '\.\/[^']+\.mjs'$/gm,'')).join('\n')+
   '\nexport default createApp('+JSON.stringify(options)+')\n'
 const out = resolve(base,'dist')

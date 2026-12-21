@@ -83,13 +83,13 @@ function select(url, path, models, lang) {
   return { selected, title: `Sunset · ${scope}`, self: self.href, lang, names, format, origin: url.origin }
 }
 
-function detail(origin, key, lang) {
+export function detail(origin, key, lang) {
   return `${origin}/?model=${encodeURIComponent(key)}&lang=${lang}`
 }
 
 // Format the source's calendar day. Only convert an exact timestamp to UTC
 // for the machine-readable ICS field, never shift date-only announcements.
-function displayDate(item, format, names) {
+export function displayDate(item, format, names) {
   const day = item.status === 'cancelled' ? item.previousDate ?? item.date : item.date
   if (!day || !Number.isFinite(Date.parse(day))) return ''
   const label = format(Date.parse(day))

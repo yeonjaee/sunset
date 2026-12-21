@@ -287,7 +287,10 @@ function draw(reset=true){
   $('rows').innerHTML=visible.map((m,i)=>{
     const replacement=historyView?dateText(eventDay(m)):m.replacement||'—'
     const name=esc(m.id)
-    return `<div class="grid item" data-i="${i}"><input type="checkbox" aria-label="${name} ${t('select')}"><div class="name">${logo(m.provider)}<div><button title="${name}">${name}</button><small class="truncate">${providers[m.provider]} · ${typeLabel(typeOf(m))}${m.region!=='global'?' · '+esc(region(m.region)):''}</small></div></div>
+    const title=!historyView && m.page?.startsWith('/models/')
+      ? `<a href="${esc(m.page)}${lang==='en'?'':'?lang='+lang}" title="${name}">${name}</a>`
+      : `<button title="${name}">${name}</button>`
+    return `<div class="grid item" data-i="${i}"><input type="checkbox" aria-label="${name} ${t('select')}"><div class="name">${logo(m.provider)}<div>${title}<small class="truncate">${providers[m.provider]} · ${typeLabel(typeOf(m))}${m.region!=='global'?' · '+esc(region(m.region)):''}</small></div></div>
       ${badge(m.status,m.type,historyView?label(m.status):statusNote(m.status))}<div class="date">${dateText(historyView?localDay(new Date(m.publishedAt)):eventDay(m))}${historyView?'':due(m)}</div>
       <div class="replacement truncate" title="${esc(replacement)}">${esc(replacement)}</div>
       <div class="actions"><button class="rss" title="${t('Copy RSS URL')}" aria-label="${t('Copy RSS URL')} · ${name}">${icon('rss')}RSS</button>${icon('more')}</div></div>`
@@ -546,7 +549,7 @@ $('results').onclick=e=>{
   const number=target.closest('[data-page]')?.dataset.page
   if(number){page=Number(number);draw(false);document.querySelector('.toolbar').scrollIntoView();return}
   const row=target.closest('.item')
-  if(!row)return
+  if(!row||target.closest('a'))return
   const m=visible[Number(row.dataset.i)]
   if(target.tagName==='INPUT'){target.checked?selected.add(m.key):selected.delete(m.key);updateSelection()}
   else if(target.closest('.rss')) copy(feedUrl([m.key]))
@@ -566,4 +569,7 @@ setInterval(()=>{
   if(currentDay!==today()){currentDay=today();draw(false)}
 },60000)
 const deepLink=new URLSearchParams(location.search).get('model')
-if(dictionary.has(deepLink))detail(dictionary.get(deepLink))
+if(dictionary.has(deepLink)){
+  if(new URLSearchParams(location.search).get('subscribe')==='1')subscribe(deepLink)
+  else detail(dictionary.get(deepLink))
+}
