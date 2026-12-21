@@ -5,14 +5,14 @@ const seoLocales = {
     headline: 'Never miss a model sunset.',
     card: 'Sunset · When will your AI model retire?',
     intro: 'Track API deprecations, shutdown dates and replacement models.',
-    description: 'Track API deprecation notices and retirement dates for GPT, Claude, Gemini, DeepSeek, Qwen and GLM. Find replacements before these models shut down.',
+    description: 'Track API deprecation notices and retirement dates for GPT, Claude, Gemini, DeepSeek, Qwen and GLM. Find replacements before deprecated models shut down.',
   },
   ko: {
     title: 'AI 모델 지원 중단 공지와 API 종료일', locale: 'ko_KR',
     headline: 'AI 모델 종료일을 놓치지 마세요.',
     card: 'Sunset · 사용 중인 AI 모델, 언제 종료될까요?',
     intro: '모델 지원 중단 공지와 API 종료일, 권장 대체 모델을 확인하세요.',
-    description: 'GPT, Claude, Gemini, DeepSeek, Qwen, GLM의 공식 지원 중단 공지와 API 종료일을 확인하세요. 권장 대체 모델을 찾고 RSS나 캘린더로 일정 변경을 받아보세요.',
+    description: 'GPT, Claude, Gemini, DeepSeek, Qwen, GLM의 지원 중단 공지와 대체 모델을 확인하세요. 종료가 예고된 모델(Deprecated)의 API 종료일(Shutdown date)을 캘린더로 구독할 수 있습니다.',
   },
   ja: {
     title: 'AIモデルの非推奨化・提供終了カレンダー', locale: 'ja_JP',

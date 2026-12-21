@@ -57,6 +57,10 @@ test('search, social cards and structured descriptions distinguish notices from 
       assert.ok(html.includes(`"${key}:description" content="${description}"`))
     }
     assert.ok(html.includes(`"description":"${description}"`))
+    if (lang === 'en' || lang === 'ko') {
+      assert.match(description, /\bdeprecated\b/i)
+      assert.match(title + ' ' + description, /\bshutdown\b/i)
+    }
     if (lang === 'en') {
       assert.match(description,/deprecation/i)
       assert.match(description,/retirement dates/i)
