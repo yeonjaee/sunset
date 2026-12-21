@@ -35,6 +35,16 @@ const models = ['alpha', 'beta'].map(id => ({
   key: 'openai:' + id, id, provider:'openai', platform:'OpenAI API', status:'unknown', region:'global',
 }))
 
+test('provider landing pages keep the selected schedule and feed after scripts load',()=>{
+  const rows=[...models,{...models[0],id:'gemini',key:'google:gemini',provider:'google'}]
+  const {element,document}=page('?provider=google&lang=ko',{models:rows})
+  assert.match(document.title,/Google/)
+  assert.match(element('rows').innerHTML,/gemini/)
+  assert.doesNotMatch(element('rows').innerHTML,/alpha/)
+  assert.match(element('link[rel="alternate"][type="application\/rss\+xml"]').href,/google.xml\?lang=ko/)
+  assert.match(page('?provider=constructor',{models:rows}).element('rows').innerHTML,/alpha/)
+})
+
 test('prioritize confirmed retirements through day seven and keep date sorting available',()=>{
   const {scheduleOrder,element}=page()
   const dates=[

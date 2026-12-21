@@ -7,7 +7,7 @@ import { createApp } from './server.mjs'
 
 const read = path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const origin='https://sunset.example'
-const owner={'oai-authenticated-user-email':'owner@example.org'}
+const owner={'oai-authenticated-user-email':'owner@example.org','oai-authenticated-user-id':'owner-id'}
 const request=(path,headers={},method='GET')=>new Request(origin+path,{headers,method})
 const snapshot=JSON.parse(read('../../data/sunset.json'))
 const assets={index:{body:read('index.html')},insights:{body:read('insights.html')}}
@@ -43,9 +43,9 @@ test('visits use a fixed channel and KST date, and only the owner can read aggre
   await view('first','homepage')
   assert.deepEqual(rows().map(r=>[r.day,r.source,r.views,r.browsers,r.releases]),[
     ['2026-12-14','geeknews',2,1,1],['2026-12-15','homepage',1,1,0]])
-  for (const headers of [{},{'oai-authenticated-user-email':'other@example.org'}]) {
-    assert.equal((await send('/insights',headers)).status,404)
-  }
+  const denied=await send('/insights',{...owner,'oai-authenticated-user-email':'other@example.org'})
+  assert.equal(denied.status,403)
+  assert.doesNotMatch(await denied.text(),/owner@example|GeekNews|페이지 조회/)
   const report=await send('/insights?days=7',owner)
   assert.equal(report.headers.get('cache-control'),'private, no-store')
   const html=await report.text()
@@ -55,6 +55,22 @@ test('visits use a fixed channel and KST date, and only the owner can read aggre
   advance(8*86400000)
   assert.doesNotMatch(await (await send('/insights?days=7',owner)).text(),/GeekNews/)
   assert.match(await (await send('/insights',owner)).text(),/GeekNews/)
+})
+
+test('insights sign-in retains only the selected period and never serves anonymous metrics',async()=>{
+  const {send}=fixture()
+  for(const path of ['/insights','/insights/?days=7&return_to=https://bad.example','/insights?days=30']){
+    const res=await send(path,{'oai-authenticated-user-email':'owner@example.org'})
+    assert.equal(res.status,302)
+    assert.equal(res.headers.get('location'),'/signin-with-chatgpt?return_to=%2Finsights'+(path.includes('days=7')?'%3Fdays%3D7':''))
+    assert.equal(res.headers.get('cache-control'),'private, no-store')
+    assert.match(res.headers.get('x-robots-tag'),/noindex/)
+    assert.equal(await res.text(),'')
+  }
+  assert.equal((await send('/insights/',owner)).status,200)
+  const missing=await createApp({assets,snapshot}).fetch(request('/insights',owner))
+  assert.equal(missing.status,503)
+  assert.doesNotMatch(await missing.text(),/owner@example|페이지 조회/)
 })
 
 test('count actual successful GETs separately from link clicks, invalid routes and HEAD probes',async()=>{
@@ -104,7 +120,7 @@ test('public dashboard fetches only GitHub asset totals after authorization and 
   const env={SUNSET_INSIGHTS_OWNER:owner['oai-authenticated-user-email'],DB:{
     prepare:()=>({bind:scope=>{assert.equal(scope,'public');return {all:()=>({results:[]})}}})
   }}
-  assert.equal((await app.fetch(request('/insights'),env)).status,404)
+  assert.equal((await app.fetch(request('/insights'),env)).status,302)
   assert.equal(requests,0)
   const page=await (await app.fetch(request('/insights',owner),env)).text()
   assert.match(page,/DMG 23건 · 업데이트 ZIP 12건/)

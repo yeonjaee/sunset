@@ -137,8 +137,11 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
         return receiveSnapshot(request, env, snapshot, now)
       }
       if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed', {status:405})
-      if (path === '/insights') return insights(request, env, preview, now(), assets.insights?.body, macRelease ? repository : '', remote)
-      const seo = seoFile(url,preview)
+      if (path === '/insights' || path === '/insights/') {
+        const report = await insights(request, env, preview, now(), assets.insights?.body, macRelease ? repository : '', remote)
+        return request.method === 'HEAD' ? new Response(null,report) : report
+      }
+      const seo = seoFile(url,preview,path === '/sitemap.xml' && !preview ? (await read()).data.models : [])
       if (seo) return request.method === 'HEAD' ? new Response(null,seo) : seo
       if (path === installerPath) {
         if (!macDownload?.preview) return new Response(null,{status:404})
@@ -188,7 +191,7 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
       const events = data.events.map(e => 'modelType' in e ? { ...e, modelType: undefined } : e)
       const state = JSON.stringify({models,events,updatedAt:data.updatedAt,mode,checked,repository,sourceRevision,preview,privateSync,sponsorURL,macDownload}).replaceAll('<','\\u003c')
       if (refresh) return new Response(state,{headers})
-      return new Response(request.method === 'HEAD' ? null : seoHTML(assets.index.body,url,preview).replace('<!--STATE-->', () => state), {
+      return new Response(request.method === 'HEAD' ? null : seoHTML(assets.index.body,url,preview,models).replace('<!--STATE-->', () => state), {
         headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}
       })
     }

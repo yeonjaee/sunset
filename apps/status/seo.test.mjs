@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { seoFile, seoHTML } from './seo.mjs'
+import { createApp } from './server.mjs'
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
 const page = read('index.html')
@@ -69,7 +70,7 @@ test('search, social cards and structured descriptions distinguish notices from 
   }
 })
 
-test('public robots and sitemap list only the canonical five pages', async () => {
+test('public robots and sitemap include all five localized homepages', async () => {
   const robots = await seoFile(url('/robots.txt'),false).text()
   assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'))
   const sitemap = seoFile(url('/sitemap.xml'),false)
@@ -79,6 +80,42 @@ test('public robots and sitemap list only the canonical five pages', async () =>
   assert.ok(xml.includes('<loc>' + origin + '/</loc>'))
   for (const lang of languages.slice(1)) assert.ok(xml.includes('<loc>' + origin + '/?lang=' + lang + '</loc>'))
   assert.equal(seoFile(url('/rss/all.xml'),false),null)
+})
+
+test('provider URLs expose real schedules, source links and localized canonical URLs before scripts run',async()=>{
+  const snapshot = {version:1,updatedAt:'2026-12-01T00:00:00Z',events:[],models:[
+    {provider:'google',id:'gemini-2.5-flash-image',status:'earliest',date:'2027-03-15',source:'https://aistudio.google.com/docs/deprecations.md'},
+    {provider:'openai',id:'gpt-4',status:'retired',date:'2025-04-30'},
+    {provider:'anthropic',id:'claude-opus',status:'deprecated'},
+    {provider:'zai',id:'glm',status:'unknown'}
+  ]}
+  const app = createApp({assets:{index:{body:page}},snapshot,preview:false})
+  const get = async path => (await app.fetch(new Request(url(path)))).text()
+  const sitemap = await get('/sitemap.xml')
+  const home = await get('/?lang=ko')
+  assert.match(home,/<a href="[^"]*\?provider=openai&amp;lang=ko"/)
+  assert.doesNotMatch(sitemap,/insights|utm_|model=|provider=zai/)
+  for (const lang of languages) {
+    const path='/?provider=google'+(lang==='en'?'':'&lang='+lang)
+    const link=origin+path.replace('&','&amp;')
+    assert.ok(sitemap.includes('<loc>'+link+'</loc>'))
+    const html=await get(path+'&utm_source=tistory')
+    assert.ok(html.includes('<link rel="canonical" href="'+link+'">'))
+    assert.match(html,/<title>[^<]*Google/)
+    assert.ok(html.includes('<h1>Google · '+(lang==='en'?'Schedule':translations.Schedule[languages.indexOf(lang)-1])+'</h1>'))
+    assert.match(html,/<meta name="description" content="Google Gemini/)
+    assert.match(html,/href="\/rss\/google.xml\?lang=/)
+    assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]).url,origin+path)
+    const body=html.split('<body>')[1]
+    assert.match(body,/gemini-2.5-flash-image/)
+    assert.match(body,/2027-03-15/)
+    assert.match(body,/href="https:\/\/aistudio.google.com\//)
+    assert.doesNotMatch(body,/claude-opus/)
+    if(lang==='ko') assert.match(body,/가장 이른 종료 가능일/)
+  }
+  const unsafe=seoHTML(page,url('/?provider=constructor'),false,[{provider:'openai',status:'scheduled',id:'<script>',date:'2030-02-02',replacement:'"><script>',source:'javascript:test'}])
+  assert.doesNotMatch(unsafe,/constructor|<script>|javascript:test/)
+  assert.match(unsafe,/&lt;script&gt;/)
 })
 
 test('private pages remain non-indexable and ignore unrecognized language input', async () => {

@@ -10,7 +10,9 @@
 
 Paste a model ID from your project into **Sunset** to find the provider’s deprecation notice, API shutdown date and suggested replacement.
 
-Sunset tracks **OpenAI, Anthropic, Google, DeepSeek, Qwen and Z.ai**. A minimum support date tells you how long a provider promises support. Only a confirmed shutdown starts a countdown.
+Browse schedules for [OpenAI](https://sunset.yeonjaee.chatgpt.site/?provider=openai&utm_source=github), [Claude](https://sunset.yeonjaee.chatgpt.site/?provider=anthropic&utm_source=github), [Gemini](https://sunset.yeonjaee.chatgpt.site/?provider=google&utm_source=github), [DeepSeek](https://sunset.yeonjaee.chatgpt.site/?provider=deepseek&utm_source=github) and [Qwen](https://sunset.yeonjaee.chatgpt.site/?provider=qwen&utm_source=github). Sunset also monitors Z.ai.
+
+A minimum support date tells you how long a provider promises support. Only a confirmed shutdown starts a countdown.
 
 ## Follow the models you use
 

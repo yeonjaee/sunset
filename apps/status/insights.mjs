@@ -61,11 +61,19 @@ export async function insights(request, env, preview, time, template, repository
   const headers = {'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow',
     'Content-Security-Policy':"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'",
     'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'}
-  const email = request.headers.get('oai-authenticated-user-email')
-  if (!env.SUNSET_INSIGHTS_OWNER || !email || email.toLowerCase() !== env.SUNSET_INSIGHTS_OWNER.toLowerCase()) {
-    return new Response(null,{status:404,headers})
-  }
   const span = new URL(request.url).searchParams.get('days') === '7' ? 7 : 30
+  if (!env.SUNSET_INSIGHTS_OWNER) return new Response('소유자 설정을 확인해 주세요.',{status:503,headers})
+  const email = request.headers.get('oai-authenticated-user-email')
+  if (!email || !request.headers.get('oai-authenticated-user-id')) {
+    const dest = span === 7 ? '/insights?days=7' : '/insights'
+    return new Response(null,{status:302,headers:{...headers,Location:'/signin-with-chatgpt?return_to='+encodeURIComponent(dest)}})
+  }
+  if (email.toLowerCase() !== env.SUNSET_INSIGHTS_OWNER.trim().toLowerCase()) {
+    return new Response(`<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>인사이트 · Sunset</title><main style="max-width:32rem;margin:12vh auto;padding:1rem;font:1rem/1.6 system-ui">
+      <h1>Sunset 인사이트</h1><p>사이트 소유자의 ChatGPT 계정으로만 볼 수 있습니다.</p>
+      <a href="/signout-with-chatgpt?return_to=%2Finsights" target="_top">다른 계정으로 로그인</a> · <a href="/">일정 보기</a></main></html>`,{status:403,headers})
+  }
   const days = Array.from({length:span},(_,i)=>kstDay(time-(span-i-1)*86400000))
   let rows
   try {

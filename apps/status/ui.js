@@ -107,7 +107,9 @@ function due(m){
 }
 const source=m=>/^https:\/\//.test(m.source)?esc(m.source.replace(/\.md$/,'')):'#'
 const selected=new Set(read('selected',[]).filter(key=>dictionary.has(key)))
-let provider='all', status='all', modelType='all', historyView=false, sort='priority', reverse=false, page=1
+const requestedProvider=new URLSearchParams(location.search).get('provider')
+let provider=Object.hasOwn(providers,requestedProvider)?requestedProvider:'all'
+let status='all', modelType='all', historyView=false, sort='priority', reverse=false, page=1
 const pageSize=15
 let historyItems=data.events.map(event=>({...dictionary.get(event.key),...event}))
 function freshness(){
@@ -180,15 +182,23 @@ function filters(){
   $('resetFilters').setAttribute('aria-label',t('Reset filters'))
 }
 function resetFilters(){
-  provider=status=modelType='all'
+  status=modelType='all'
   $('search').value=''
-  tools()
-  draw()
+  chooseProvider('all',false)
   $('search').focus({preventScroll:true})
 }
 function tools(){
   document.documentElement.lang=lang==='zh'?'zh-Hans':lang
-  document.querySelector('link[rel="alternate"][type="application/rss+xml"]').href=feedUrl('all')
+  document.querySelector('link[rel="alternate"][type="application/rss+xml"]').href=feedUrl(provider)
+  for(const link of document.querySelectorAll('#schedules a')){
+    const url=new URL(link.href)
+    if(lang==='en')url.searchParams.delete('lang')
+    else url.searchParams.set('lang',lang)
+    link.href=url.href
+    const key=url.searchParams.get('provider')||'all'
+    link.setAttribute('aria-current',key===provider?'page':'false')
+    if(key==='all')link.textContent=t('All models')
+  }
   picker('lang',t('Language'),lang,languages.map(code=>({
     value:code,label:languageNames[code],short:code.toUpperCase(),icon:icon('globe'),optionIcon:'',lang:code
   })),true)
@@ -211,8 +221,9 @@ function tools(){
   $('changes').textContent=t('Changes')
   for(const id of ['models','changes']) $(id).classList.toggle('current',historyView===(id==='changes'))
   const title=historyView?t('Change history'):t('AI Model Deprecation and Shutdown Calendar')
-  document.querySelector('h1').textContent=historyView?title:t('Never miss a model sunset.')
-  document.title='Sunset · '+title
+  const prefix=provider==='all'?'':providers[provider]+' · '
+  document.querySelector('h1').textContent=prefix+(historyView?title:prefix?t('Schedule'):t('Never miss a model sunset.'))
+  document.title=prefix?prefix+title+' | Sunset':'Sunset · '+title
   $('intro').textContent=historyView?t('Review notices, revisions and reminders.'):t('Track API deprecations, shutdown dates and replacement models.')
   freshness()
   $('providers').innerHTML=['all',...topProviders].map(p=>{
@@ -462,10 +473,15 @@ function subscribe(key){
   }
   refresh()
 }
-function chooseProvider(key){
+function chooseProvider(key,focus=true){
   provider=key
+  const url=new URL(location.href)
+  if(key==='all')url.searchParams.delete('provider')
+  else url.searchParams.set('provider',key)
+  if(url.href!==location.href)window.history.replaceState(null,'',url)
   tools()
   draw()
+  if(!focus)return
   const current=$('providers').querySelector('[aria-pressed="true"]')
   if(current)current.focus({preventScroll:true})
 }

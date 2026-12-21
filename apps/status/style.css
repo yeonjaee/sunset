@@ -239,6 +239,10 @@ h3+p{margin-top:6px}
 h3{margin:18px 0 8px;font-size:1rem}
 textarea{font:inherit;color:inherit}
 .name .provider,.providerRow .provider{flex-shrink:0}
+#schedules{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:24px;font-size:.9rem;color:var(--muted)}
+#schedules a[aria-current=page]{font-weight:650;color:var(--ink)}
+#rows p{margin:0;padding:14px 22px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#rows p a{text-decoration:underline;text-underline-offset:3px}
 #foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 #foot button{gap:5px}
 #foot button svg{color:var(--accent);width:15px}

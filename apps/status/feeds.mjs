@@ -1,4 +1,4 @@
-const copy = {
+export const copy = {
   en: {
     all: 'All models', count: n => `${n} selected models`, replacement: 'Replacement',
     channel: 'AI model retirements, schedule changes, replacements and reminders.',
@@ -46,7 +46,7 @@ const copy = {
   },
 }
 
-const providers = {
+export const providers = {
   openai: 'OpenAI', anthropic: 'Anthropic', google: 'Google', qwen: 'Qwen',
   deepseek: 'DeepSeek', zai: 'Z.ai',
 }
@@ -99,7 +99,7 @@ function displayDate(item, format, names) {
   return label
 }
 
-function xml(text) {
+export function xml(text) {
   return String(text).replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
