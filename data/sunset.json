@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T03:48:51.969Z",
+  "updatedAt": "2026-12-21T21:05:12.826Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -450,12 +450,12 @@
       "region": "global",
       "date": "2027-01-22",
       "announced": "2026-11-23",
-      "replacement": "claude-opus-5-5",
+      "replacement": "claude-opus-5-6",
       "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
       "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-15T00:30:16.854Z",
-      "previousDate": null,
+      "revision": 2,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
+      "previousDate": "2027-01-22",
       "modelType": "text"
     },
     {
@@ -466,12 +466,12 @@
       "region": "global",
       "date": "2027-01-22",
       "announced": "2026-11-23",
-      "replacement": "claude-opus-5-5",
+      "replacement": "claude-opus-5-6",
       "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
       "status": "scheduled",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "revision": 2,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
+      "previousDate": "2027-01-22",
       "modelType": "text"
     },
     {
@@ -560,6 +560,23 @@
       "modelType": "text"
     },
     {
+      "key": "anthropic:claude-opus-5-6",
+      "id": "claude-opus-5-6",
+      "provider": "anthropic",
+      "platform": "Claude API",
+      "region": "global",
+      "date": null,
+      "announced": null,
+      "replacement": null,
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+      "status": "active",
+      "notBefore": "2027-12-21",
+      "revision": 1,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
+      "previousDate": null,
+      "modelType": "text"
+    },
+    {
       "key": "anthropic:claude-sonnet-4-20250514",
       "id": "claude-sonnet-4-20250514",
       "provider": "anthropic",
@@ -583,12 +600,12 @@
       "region": "global",
       "date": "2026-11-30",
       "announced": "2026-09-30",
-      "replacement": "claude-sonnet-5-5",
+      "replacement": "claude-sonnet-5-6",
       "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
       "status": "retired",
-      "revision": 1,
-      "updatedAt": "2026-12-15T00:30:16.854Z",
-      "previousDate": null,
+      "revision": 2,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
+      "previousDate": "2026-11-30",
       "modelType": "text"
     },
     {
@@ -599,12 +616,12 @@
       "region": "global",
       "date": "2026-11-30",
       "announced": "2026-09-30",
-      "replacement": "claude-sonnet-5-5",
+      "replacement": "claude-sonnet-5-6",
       "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
       "status": "retired",
-      "revision": 1,
-      "updatedAt": "2026-12-12T16:57:52.092Z",
-      "previousDate": null,
+      "revision": 2,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
+      "previousDate": "2026-11-30",
       "modelType": "text"
     },
     {
@@ -655,6 +672,23 @@
       "notBefore": "2027-09-28",
       "revision": 1,
       "updatedAt": "2026-12-12T16:57:52.092Z",
+      "previousDate": null,
+      "modelType": "text"
+    },
+    {
+      "key": "anthropic:claude-sonnet-5-6",
+      "id": "claude-sonnet-5-6",
+      "provider": "anthropic",
+      "platform": "Claude API",
+      "region": "global",
+      "date": null,
+      "announced": null,
+      "replacement": null,
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+      "status": "active",
+      "notBefore": "2027-12-21",
+      "revision": 1,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
       "previousDate": null,
       "modelType": "text"
     },
@@ -4335,6 +4369,22 @@
       "status": "unknown",
       "revision": 1,
       "updatedAt": "2026-12-12T16:57:52.092Z",
+      "previousDate": null,
+      "modelType": "text"
+    },
+    {
+      "key": "openai:gpt-6.2-cyber",
+      "id": "gpt-6.2-cyber",
+      "provider": "openai",
+      "platform": "OpenAI API",
+      "region": "global",
+      "date": null,
+      "announced": null,
+      "replacement": null,
+      "source": "https://developers.openai.com/api/docs/models.md",
+      "status": "unknown",
+      "revision": 1,
+      "updatedAt": "2026-12-21T21:05:12.826Z",
       "previousDate": null,
       "modelType": "text"
     },
@@ -9694,6 +9744,54 @@
     }
   ],
   "events": [
+    {
+      "guid": "bca103b6febcffd0d93646d38b27223982da4f64bf4605298459e4f92ef8d716",
+      "key": "anthropic:claude-opus-4-5",
+      "type": "replacement",
+      "publishedAt": "2026-12-21T21:05:12.826Z",
+      "status": "scheduled",
+      "date": "2027-01-22",
+      "dateTime": null,
+      "previousDate": "2027-01-22",
+      "replacement": "claude-opus-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
+    {
+      "guid": "3343854dd30168f2972bcdb766ad1ee1257d017a1917ba10f8c40af095e5bde4",
+      "key": "anthropic:claude-opus-4-5-20251101",
+      "type": "replacement",
+      "publishedAt": "2026-12-21T21:05:12.826Z",
+      "status": "scheduled",
+      "date": "2027-01-22",
+      "dateTime": null,
+      "previousDate": "2027-01-22",
+      "replacement": "claude-opus-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
+    {
+      "guid": "7bb8ccbdf91b3cbb0cdc7a85a3450cbf59131fc7f2d61d650eb02aa12d8586b5",
+      "key": "anthropic:claude-sonnet-4-5",
+      "type": "replacement",
+      "publishedAt": "2026-12-21T21:05:12.826Z",
+      "status": "retired",
+      "date": "2026-11-30",
+      "dateTime": null,
+      "previousDate": "2026-11-30",
+      "replacement": "claude-sonnet-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
+    {
+      "guid": "465bee44a54107c243a8e052dd4b643c56859d992470abdff4691e84740d801d",
+      "key": "anthropic:claude-sonnet-4-5-20250929",
+      "type": "replacement",
+      "publishedAt": "2026-12-21T21:05:12.826Z",
+      "status": "retired",
+      "date": "2026-11-30",
+      "dateTime": null,
+      "previousDate": "2026-11-30",
+      "replacement": "claude-sonnet-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
     {
       "guid": "01d15c4234930c1a2fd749e2cf92ca591bd246362045bd0a5afef2aeaef01481",
       "key": "google:gemini-2.5-flash-native-audio-preview-12-2025",
