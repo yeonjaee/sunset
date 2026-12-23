@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:05:12.826Z",
+  "updatedAt": "2026-12-23T02:31:37.329Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -9744,6 +9744,30 @@
     }
   ],
   "events": [
+    {
+      "guid": "a52dff7feaf1b8ae84930e45380885677deba52966d59228bb4fee02e051759d",
+      "key": "anthropic:claude-opus-4-5",
+      "type": "d30",
+      "publishedAt": "2026-12-23T02:31:37.329Z",
+      "status": "scheduled",
+      "date": "2027-01-22",
+      "dateTime": null,
+      "previousDate": "2027-01-22",
+      "replacement": "claude-opus-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
+    {
+      "guid": "eecd7ecd4d6f3e4f4eab82d1f35199c73750904e2497dbc9f9d3e6bb22f8a860",
+      "key": "anthropic:claude-opus-4-5-20251101",
+      "type": "d30",
+      "publishedAt": "2026-12-23T02:31:37.329Z",
+      "status": "scheduled",
+      "date": "2027-01-22",
+      "dateTime": null,
+      "previousDate": "2027-01-22",
+      "replacement": "claude-opus-5-6",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    },
     {
       "guid": "bca103b6febcffd0d93646d38b27223982da4f64bf4605298459e4f92ef8d716",
       "key": "anthropic:claude-opus-4-5",
