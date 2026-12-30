@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T02:31:37.329Z",
+  "updatedAt": "2026-12-30T01:54:19.928Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -9744,6 +9744,66 @@
     }
   ],
   "events": [
+    {
+      "guid": "9c8fb1ed5b27548c5d5b5c12c2f9164c7df05d709e9f84f42c5a2f350cd2d809",
+      "key": "openai:gpt-4o-mini-tts",
+      "type": "d7",
+      "publishedAt": "2026-12-30T01:54:19.928Z",
+      "status": "scheduled",
+      "date": "2027-01-06",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "bb98ae9242ce185042651224e67930672bb91996a22ede3361a204de249b272b",
+      "key": "openai:gpt-4o-mini-tts-2025-03-20",
+      "type": "d7",
+      "publishedAt": "2026-12-30T01:54:19.928Z",
+      "status": "scheduled",
+      "date": "2027-01-06",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "441f6aef2fd6511ef0373386893c64798dc110c8c9a6401f2aa812bfc149363a",
+      "key": "openai:gpt-4o-mini-tts-2025-12-15",
+      "type": "d7",
+      "publishedAt": "2026-12-30T01:54:19.928Z",
+      "status": "scheduled",
+      "date": "2027-01-06",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "90e7208edce5889ef780bfdb8d497dc2347c41f0ec4bcce46eb5e196c0e0b0c9",
+      "key": "openai:tts-1",
+      "type": "d7",
+      "publishedAt": "2026-12-30T01:54:19.928Z",
+      "status": "scheduled",
+      "date": "2027-01-06",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "guid": "f7807094afa6385f84f75a557e5eaea668289e5333bb2d0599156a8068dfe776",
+      "key": "openai:tts-1-hd",
+      "type": "d7",
+      "publishedAt": "2026-12-30T01:54:19.928Z",
+      "status": "scheduled",
+      "date": "2027-01-06",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
     {
       "guid": "a52dff7feaf1b8ae84930e45380885677deba52966d59228bb4fee02e051759d",
       "key": "anthropic:claude-opus-4-5",
