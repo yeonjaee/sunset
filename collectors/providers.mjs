@@ -198,6 +198,10 @@ function parseGoogle(text, add) {
     const retired = section.startsWith('Deprecated models');
     for (const [header, ...entries] of googleTables(section)) {
       if (header?.[0] === 'Agent') continue;
+      if (header?.[0] === 'Feature or field') {
+        assert.deepEqual(header, ['Feature or field', 'Deprecation date', 'Removal date', 'Recommended replacement']);
+        continue;
+      }
       assert.deepEqual(header, ['Model', 'Release date', 'Shutdown date', 'Recommended replacement']);
       assert(entries.length && entries.every(row => row.length === header.length), 'Invalid Gemini table columns');
       for (const [name, , shutdown, details] of entries) {
@@ -210,7 +214,7 @@ function parseGoogle(text, add) {
         if (confirmed) assert.equal(day(confirmed[1]), date, 'Conflicting shutdown date: ' + id);
         const status = reroute ? 'reroute' : retired ? 'retired' : confirmed ? 'scheduled' :
           date ? 'earliest' : restricted ? 'restricted' : 'active';
-        add(id, { status, date, replacement: codes(details.split('(')[0]).join(' / ') || null });
+        add(id, { status, date, replacement: codes(details.split(/\(|\n\s*\n/)[0]).join(' / ') || null });
       }
     }
   }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createApp } from './server.mjs'
+import { updateSnapshot } from '../../collectors/snapshot.mjs'
 
 const data = JSON.parse(readFileSync(new URL('../../data/sunset.json',import.meta.url)))
 const assets = {index:{body:'<!--STATE-->'}}
@@ -158,6 +159,57 @@ test('remote snapshots pin a commit, respect cache TTL, reject malformed replace
   assert.equal(current.mode,'live')
   assert.equal(current.updatedAt,next.updatedAt)
   assert.equal(count,3)
+})
+
+test('public RSS keeps a verified D-7 reminder across cold starts and GitHub outages',async()=>{
+  const row={
+    key:'openai:tts-1',id:'tts-1',provider:'openai',region:'global',platform:'OpenAI API',
+    status:'scheduled',date:'2027-01-06',source:'https://example.org/notice'
+  }
+  const snapshot=updateSnapshot(null,[row],new Date('2026-12-12'))
+  const next=updateSnapshot(snapshot,[row],new Date('2026-12-30'))
+  let time=0, stored, reads=0
+  const env={BUCKET:{
+    async get(key){
+      assert.equal(key,'sunset/public/test/sunset.json')
+      return stored
+    },
+    async put(key,body,{onlyIf}){
+      assert.equal(key,'sunset/public/test/sunset.json')
+      assert.deepEqual(onlyIf,stored?{etagMatches:stored.etag}:{etagDoesNotMatch:'*'})
+      stored={etag:'v1',json:async()=>JSON.parse(body)}
+      return stored
+    }
+  }}
+  const remote=async url=>{
+    reads++
+    if(time) return new Response(null,{status:403})
+    if(url.includes('/commits?')) return Response.json([{sha:'a'.repeat(40)}])
+    if(url.includes('/actions/')) return Response.json({workflow_runs:[{updated_at:snapshot.updatedAt}]})
+    return Response.json(next)
+  }
+  const make=()=>createApp({assets,snapshot,remote,preview:false,repository:'test/sunset',now:()=>time})
+  const rss=async app=>(await app.fetch(request('/rss/openai/tts-1.xml'),env)).text()
+  const published=await rss(make())
+  assert.match(published,/7 days to shutdown/)
+  assert.ok(published.includes(next.events[0].guid))
+  time=1
+  assert.equal(await rss(make()),published)
+  assert.equal(reads,3)
+  time=600000
+  const cold=make()
+  assert.equal(await rss(cold),published)
+  const state=await (await cold.fetch(request('/'),env)).json()
+  assert.equal(state.mode,'offline')
+  assert.equal(state.checked,snapshot.updatedAt)
+  assert.equal(state.updatedAt,next.updatedAt)
+  const newer={...next,updatedAt:'2027-01-01T00:00:00Z'}
+  const upgraded=createApp({assets,snapshot:newer,remote,preview:false,repository:'test/sunset',now:()=>time})
+  assert.equal((await (await upgraded.fetch(request('/'),env)).json()).updatedAt,newer.updatedAt)
+  env.BUCKET.get=async()=>{throw new Error('unavailable')}
+  env.BUCKET.put=env.BUCKET.get
+  time=0
+  assert.equal(await rss(make()),published)
 })
 
 test('older remote v1 snapshots inherit only missing type metadata by exact model key',async()=>{

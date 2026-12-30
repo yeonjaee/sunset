@@ -102,7 +102,22 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
   } else if (!preview && repository && macRelease) {
     macDownload = { url: 'https://github.com/' + repository + '/releases/latest', bytes: null, sha256: null, preview: false }
   }
-  async function lookup() {
+  async function lookup(bucket) {
+    // Share the last verified public schedule across Workers, separately from private uploads.
+    const key = 'sunset/public/' + repository + '.json'
+    const stored = await bucket?.get(key).catch(() => null)
+    if (stored) {
+      try {
+        const entry = await stored.json()
+        validate(entry.data)
+        if (Date.parse(entry.data.updatedAt) >= Date.parse((cache?.data ?? snapshot).updatedAt)) {
+          cache = entry
+          if (now() < entry.until) return entry
+        }
+      } catch {
+        console.warn('Invalid shared Sunset snapshot')
+      }
+    }
     const api = 'https://api.github.com/repos/' + repository
     const json = async url => {
       const r = await remote(url, {headers:{'user-agent':'Sunset-Status'}, signal:AbortSignal.timeout(4500)})
@@ -118,13 +133,17 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
       if (Date.parse(data.updatedAt) < Date.parse((cache?.data ?? snapshot).updatedAt)) throw new Error('Stale snapshot')
     }
     const runs = await json(api + '/actions/workflows/collect.yml/runs?status=success&per_page=1').catch(() => null)
-    const checked = runs?.workflow_runs?.[0]?.updated_at || null
-    return {data, sha, checked, until:now()+600000, mode:'live'}
+    const checked = runs?.workflow_runs?.[0]?.updated_at || cache?.checked || null
+    const entry = {data, sha, checked, until:now()+600000, mode:'live'}
+    await bucket?.put(key, JSON.stringify(entry), {
+      onlyIf:stored ? {etagMatches:stored.etag} : {etagDoesNotMatch:'*'}
+    }).catch(() => console.warn('Could not cache public Sunset snapshot'))
+    return entry
   }
-  async function read() {
+  async function read(bucket) {
     if (!repository) return {data:snapshot, mode:'snapshot', checked:null}
     if (cache && now() < cache.until) return cache
-    pending ??= lookup().catch(() => ({...cache, data:cache?.data ?? snapshot, mode:'offline', until:now()+60000})).finally(() => {pending=null})
+    pending ??= lookup(preview ? undefined : bucket).catch(() => ({...cache, data:cache?.data ?? snapshot, mode:'offline', until:now()+60000})).finally(() => {pending=null})
     cache = await pending
     return cache
   }
@@ -142,7 +161,7 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
         const report = await insights(request, env, preview, now(), assets.insights?.body, macRelease ? repository : '', remote)
         return request.method === 'HEAD' ? new Response(null,report) : report
       }
-      const seo = seoFile(url,preview,path === '/sitemap.xml' && !preview ? (await read()).data.models : [])
+      const seo = seoFile(url,preview,path === '/sitemap.xml' && !preview ? (await read(env.BUCKET)).data.models : [])
       if (seo) return request.method === 'HEAD' ? new Response(null,seo) : seo
       if (path === installerPath) {
         if (!macDownload?.preview) return new Response(null,{status:404})
@@ -167,7 +186,7 @@ export function createApp({assets, snapshot, repository = '', sourceRevision = '
           cache = {data:cache?.data ?? snapshot, checked:cache?.checked ?? null, mode:'offline'}
         }
       }
-      const {data,mode,checked} = privateSync ? cache : await read()
+      const {data,mode,checked} = privateSync ? cache : await read(env.BUCKET)
       const htmlHeaders={'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}
       if (path.startsWith('/models/')) {
         const model=data.models.find(m=>modelPath(m)===path)

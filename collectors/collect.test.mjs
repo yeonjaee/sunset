@@ -136,15 +136,32 @@ test('Gemini accepts HTML model tables with header cells in the body and skips a
 <tbody>
 <tr><th>\n\n\`gemini-new\`\n\n</th><th>May 1, 2026</th><th>No shutdown date announced</th><th></th></tr>
 <tr><td>[\`gemini-old\`](/docs/models/gemini-old)</td><td>May 1, 2026</td><td>May 31, 2027</td><td>\`gemini-new\`</td></tr>
+<tr><td>\`gemini-route\`</td><td>May 1, 2026</td><td>N/A</td><td>\`gemini-new\`
+
+\`gemini-route\` automatically routes API requests to \`gemini-new\`. Review the \`model\` field.</td></tr>
 </tbody></table>`;
   const html = '## Models\n' + table + '\n## Agents\n' +
     table.replace('Model', 'Agent').replace('gemini-new', 'agent-only');
   const parsed = parseProvider('google', html);
   assert.deepEqual(parsed.map(row => [row.id, row.status, row.replacement]), [
     ['gemini-new', 'active', null], ['gemini-old', 'earliest', 'gemini-new'],
+    ['gemini-route', 'reroute', 'gemini-new'],
   ]);
   assert.equal(parseProvider('google', '### Deprecated models\n' + table)[1].status, 'retired');
   assert.throws(() => parseProvider('google', table.replace('<th></th>', '')), /columns/);
+});
+
+test('Gemini skips the managed-agent fields table but rejects unknown headers', () => {
+  const fields = `### Deprecated features and fields
+<table>
+<tr><th>Feature or field</th><th>Deprecation date</th><th>Removal date</th><th>Recommended replacement</th></tr>
+<tr><th>\`Agent.base_environment\`</th><th>Dec 22, 2026</th><th>Jan 15, 2027</th><th>\`Agent.environment\`</th></tr>
+</table>`;
+  const page = fixture.google + '\n' + fields;
+  assert.deepEqual(parseProvider('google', page), parseProvider('google', fixture.google));
+  assert.throws(() => parseProvider('google', page.replace('Removal date', 'Unknown date')));
+  assert.throws(() => parseProvider('google', page.replace('Shutdown date', 'Unknown date')));
+  assert.throws(() => parseProvider('google', fields), /No schedule entries/);
 });
 
 test('Model Studio preserves region and source time without making up an hour', () => {
