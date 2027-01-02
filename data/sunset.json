@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T19:35:37.863Z",
+  "updatedAt": "2027-01-02T02:00:26.140Z",
   "models": [
     {
       "key": "anthropic:claude-1.0",
@@ -9824,6 +9824,18 @@
     }
   ],
   "events": [
+    {
+      "guid": "9de0796aba4ffac313fdb1cc8601f7181321233c7b2457f5ce70f67c1859292d",
+      "key": "openai:gpt-5.5-cyber-preview",
+      "type": "d30",
+      "publishedAt": "2027-01-02T02:00:26.140Z",
+      "status": "scheduled",
+      "date": "2027-02-01",
+      "dateTime": null,
+      "previousDate": null,
+      "replacement": null,
+      "source": "https://developers.openai.com/api/docs/deprecations.md"
+    },
     {
       "guid": "9c8fb1ed5b27548c5d5b5c12c2f9164c7df05d709e9f84f42c5a2f350cd2d809",
       "key": "openai:gpt-4o-mini-tts",
